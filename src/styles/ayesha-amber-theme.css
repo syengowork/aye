@@ -1,0 +1,812 @@
+/* src/styles/ayesha-amber-theme.css
+   Everything Spice & Pastry by Ayesha — Warm Amber & Espresso Theme Layer
+   Imported after ./topas.css in src/app/globals.css
+   ========================================================================== */
+
+:root {
+  /* Canonical Everything Spice & Pastry by Ayesha Palette */
+  --esp-amber: #d38203;
+  --esp-caramel: #b86b04;
+  --esp-burnt: #8e4609;
+  --esp-cinnamon: #7a380c;
+  --esp-honey: #e8a328;
+  --esp-espresso: #3e1803;
+  --esp-cocoa: #230e03;
+  --esp-cream: #faf6e8;
+  --esp-parchment: #f4efe6;
+
+  /* Map Legacy Topas Tokens to the Warm Amber System */
+  --rouge: var(--esp-amber);
+  --creme: var(--esp-cream);
+  --creme-fond: var(--esp-parchment);
+  --jaune: var(--esp-honey);
+  --orange: var(--esp-cinnamon);
+  --orange-rouge: var(--esp-caramel);
+  --bleu: var(--esp-espresso);
+  --bordeaux: var(--esp-espresso);
+  --brun: var(--esp-cinnamon);
+
+  /* Synchronized Topbar Geometry (keeps circular logo2.svg 100% unclipped) */
+  --topbar-pad-top: clamp(16px, 1.6vw, 24px);
+  --topbar-logo-size: clamp(68px, 5.4vw, 84px);
+  --topbar-h: calc(var(--topbar-pad-top) + var(--topbar-logo-size) + 12px);
+}
+
+/* ---------- Base & Selection ---------- */
+html {
+  background: var(--esp-amber);
+  scrollbar-color: var(--esp-cream) var(--esp-espresso);
+}
+
+body {
+  background: var(--esp-amber);
+  color: var(--esp-cream);
+}
+
+::selection {
+  background: var(--esp-honey);
+  color: var(--esp-espresso);
+}
+
+:focus-visible {
+  outline: 3px solid var(--esp-cream);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 5px rgba(62, 24, 3, 0.4);
+}
+
+.skip {
+  background: var(--esp-espresso);
+  color: var(--esp-cream);
+}
+
+/* ==========================================================================
+   Intro Curtain — 5-Band Warm Amber → Caramel → Espresso Wipe
+   ========================================================================== */
+.js .intro {
+  background: var(--esp-cocoa);
+  color: var(--esp-cream);
+}
+
+.intro__panels span:nth-child(1) { --c: #d38203; background: var(--c); }
+.intro__panels span:nth-child(2) { --c: #b86b04; background: var(--c); }
+.intro__panels span:nth-child(3) { --c: #8e4609; background: var(--c); }
+.intro__panels span:nth-child(4) { --c: #5d2908; background: var(--c); }
+.intro__panels span:nth-child(5) { --c: #3e1803; background: var(--c); }
+
+.intro__svg path {
+  fill: var(--esp-cream);
+}
+
+.intro__pincho,
+.intro__word {
+  color: var(--esp-cream);
+}
+
+.intro__msgs li {
+  background: var(--esp-espresso);
+  color: var(--esp-cream);
+  border: 1px solid rgba(250, 246, 232, 0.22);
+  box-shadow: 0 16px 40px -18px rgba(35, 14, 3, 0.65);
+}
+
+.intro__bar {
+  background: rgba(250, 246, 232, 0.24);
+}
+
+.intro__bar i {
+  background: linear-gradient(90deg, var(--esp-cream), var(--esp-honey));
+}
+
+.intro__done {
+  background: var(--esp-cream);
+  color: var(--esp-espresso);
+  box-shadow: 0 14px 30px -14px rgba(35, 14, 3, 0.55);
+}
+
+/* ==========================================================================
+   Custom Cursor (Preserves Topas Expanding Circle)
+   ========================================================================== */
+@media (pointer: fine) and (hover: hover) {
+  .cursor__dot {
+    background: var(--esp-honey);
+    box-shadow: 0 0 0 2px var(--esp-espresso);
+  }
+
+  .cursor__label {
+    background: transparent;
+    color: var(--esp-espresso);
+  }
+}
+
+/* ==========================================================================
+   Topbar — Same Horizontal Plane for Logo, Status Pill & Order CTA
+   ========================================================================== */
+header.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 120;
+  height: auto;
+  min-height: var(--topbar-h);
+  margin: 0;
+  padding:
+    calc(var(--topbar-pad-top) + env(safe-area-inset-top, 0px))
+    var(--gutter)
+    12px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  overflow: visible;
+}
+
+header.topbar > .topbar__logo {
+  grid-column: 1;
+  justify-self: start;
+  align-self: center;
+  position: relative;
+  top: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--topbar-logo-size);
+  height: var(--topbar-logo-size);
+  aspect-ratio: 1 / 1;
+  padding: 2px;
+  border-radius: 50%;
+  flex: none;
+  overflow: hidden;
+  /* Deep Cocoa medallion keeps logo2.svg's Cream rings + Amber mixer crisp over every section */
+  background: radial-gradient(circle at 32% 28%, var(--esp-espresso) 0%, var(--esp-cocoa) 78%);
+  border: 1.5px solid rgba(250, 246, 232, 0.36);
+  box-shadow:
+    0 10px 26px rgba(35, 14, 3, 0.34),
+    0 0 0 4px rgba(211, 130, 3, 0.2),
+    inset 0 1px 0 rgba(250, 246, 232, 0.22);
+  /* Leave transform unmanaged by CSS transitions so GSAP [data-magnetic] moves cleanly */
+  transition: box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+header.topbar > .topbar__logo:hover,
+header.topbar > .topbar__logo:focus-visible {
+  border-color: rgba(232, 163, 40, 0.85);
+  box-shadow:
+    0 14px 32px rgba(35, 14, 3, 0.44),
+    0 0 0 5px rgba(232, 163, 40, 0.28);
+}
+
+header.topbar > .topbar__logo svg,
+header.topbar > .topbar__logo .topbar__badge-svg,
+header.topbar > .topbar__logo img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  transform-origin: center;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+header.topbar > .topbar__logo:hover svg,
+header.topbar > .topbar__logo:hover .topbar__badge-svg,
+header.topbar > .topbar__logo:hover img,
+header.topbar > .topbar__logo:focus-visible svg,
+header.topbar > .topbar__logo:focus-visible .topbar__badge-svg,
+header.topbar > .topbar__logo:focus-visible img {
+  transform: scale(1.05) rotate(-4deg);
+}
+
+header.topbar > .topbar__status {
+  grid-column: 2;
+  justify-self: center;
+  align-self: center;
+  margin: 0;
+  max-width: min(52vw, 560px);
+  background: rgba(35, 14, 3, 0.8);
+  color: var(--esp-cream);
+  border: 1px solid rgba(250, 246, 232, 0.26);
+  box-shadow: 0 8px 24px -12px rgba(35, 14, 3, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.topbar__dot {
+  background: var(--esp-honey);
+  box-shadow: 0 0 0 0 rgba(232, 163, 40, 0.7);
+}
+
+/* Preserve live "Open Now" green pulse state from topas.css */
+.is-open .topbar__dot {
+  background: #7be07b;
+  animation: pulse 1.8s infinite;
+}
+
+header.topbar > .topbar__link {
+  grid-column: 3;
+  justify-self: end;
+  align-self: center;
+  margin: 0;
+  background: var(--esp-cream);
+  color: var(--esp-espresso);
+  border: 1px solid rgba(62, 24, 3, 0.16);
+  box-shadow: 0 8px 22px -12px rgba(35, 14, 3, 0.4);
+  transition: background 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+
+header.topbar > .topbar__link:hover,
+header.topbar > .topbar__link:focus-visible {
+  background: var(--esp-espresso);
+  color: var(--esp-cream);
+  border-color: rgba(250, 246, 232, 0.28);
+}
+
+/* ==========================================================================
+   Buttons — Native Topas Wipe Hover with High Contrast
+   ========================================================================== */
+.btn {
+  --bg: var(--esp-cream);
+  --fg: var(--esp-espresso);
+}
+
+.btn::before {
+  background: var(--esp-espresso);
+}
+
+.btn:hover,
+.btn:focus-visible {
+  color: var(--esp-cream);
+}
+
+.btn--creme {
+  --bg: var(--esp-cream);
+  --fg: var(--esp-espresso);
+}
+
+.btn--line {
+  --bg: transparent;
+  --fg: var(--esp-cream);
+  box-shadow: inset 0 0 0 2px rgba(250, 246, 232, 0.72);
+}
+
+.btn--line::before {
+  background: var(--esp-cream);
+}
+
+.btn--line:hover,
+.btn--line:focus-visible {
+  color: var(--esp-espresso);
+}
+
+/* ==========================================================================
+   01 — Hero (Warm Amber Glow + Clean Clearance Below Topbar & Kicker)
+   ========================================================================== */
+.s-hero {
+  padding-top: calc(var(--topbar-h) + 18px);
+  background: radial-gradient(circle at 50% 38%, #e49716 0%, #d38203 50%, #b16602 100%);
+  color: var(--esp-cream);
+}
+
+.s-hero__motif {
+  filter: sepia(1) saturate(1.35) hue-rotate(8deg) brightness(0.68);
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+}
+
+.s-hero__kicker {
+  align-items: center;
+  text-align: center;
+}
+
+.s-hero__title {
+  top: 55%;
+  transform: translate(-50%, -50%);
+}
+
+.s-hero__logo path {
+  fill: var(--esp-cream);
+}
+
+.s-hero__kicker,
+.s-hero__tagline,
+.s-hero__scroll,
+.s-hero__stamp {
+  color: var(--esp-cream);
+}
+
+.s-hero__stamp {
+  top: max(24%, calc(var(--topbar-h) + 32px));
+  right: calc(var(--gutter) + 1.5vw);
+}
+
+.s-hero__by,
+.s-hero__stamp .stamp__icon,
+.s-hero .countdown__label,
+.s-hero .countdown__open span:first-child {
+  color: var(--esp-espresso);
+}
+
+.s-hero .countdown.is-live .countdown__label {
+  color: var(--esp-cream);
+  opacity: 0.92;
+}
+
+/* ==========================================================================
+   02 — Marquee Ribbons (Seamless Top Edge with Hero Amber)
+   ========================================================================== */
+.s-marquee {
+  background: linear-gradient(180deg, #b16602 0%, var(--esp-amber) 35%);
+}
+
+.marquee--a {
+  background: var(--esp-espresso);
+  color: var(--esp-cream);
+}
+
+.marquee--a .marquee__word--alt {
+  color: var(--esp-honey);
+}
+
+.marquee--b {
+  background: var(--esp-honey);
+  color: var(--esp-espresso);
+}
+
+.marquee--b .marquee__star {
+  color: var(--esp-cinnamon);
+}
+
+/* ==========================================================================
+   03 — Definition Stamp Card (Warm Parchment & Cream Paper)
+   ========================================================================== */
+.s-def {
+  background: var(--esp-parchment);
+  color: var(--esp-espresso);
+}
+
+.stamp-card::after {
+  background: var(--esp-cream);
+  box-shadow: 0 30px 80px -40px rgba(35, 14, 3, 0.38);
+}
+
+.stamp-card::before {
+  background: var(--esp-honey);
+}
+
+.s-def__text {
+  color: var(--esp-espresso);
+}
+
+.s-def__phon em {
+  color: var(--esp-cinnamon);
+}
+
+.s-def__text mark,
+.s-def__syn mark {
+  background: rgba(211, 130, 3, 0.18);
+  color: var(--esp-cinnamon);
+  padding: 0 0.18em;
+  border-radius: 4px;
+}
+
+.s-def__photo {
+  box-shadow: 0 30px 60px -30px rgba(35, 14, 3, 0.42);
+}
+
+/* ==========================================================================
+   04 — Build Section (Espresso → Cocoa, Non-Overlapping Title & Step List)
+   ========================================================================== */
+.s-build {
+  background: linear-gradient(180deg, var(--esp-espresso) 0%, var(--esp-cocoa) 100%);
+  color: var(--esp-cream);
+}
+
+.s-build.edge-wave::before {
+  background: var(--esp-espresso);
+}
+
+.s-build__pin {
+  padding-top: calc(var(--topbar-h) + 14px);
+}
+
+.s-build__intro {
+  max-width: min(44vw, 560px);
+}
+
+.s-build__kicker {
+  color: var(--esp-honey);
+  margin-bottom: 8px;
+}
+
+.s-build__title {
+  /* Scales by both vw and vh so both lines stay crisp & never collide with .s-build__steps */
+  font-size: clamp(24px, min(3.1vw, 5.1vh), 58px);
+  line-height: 0.96;
+  white-space: nowrap;
+}
+
+.s-build__steps {
+  bottom: calc(var(--gutter) + 20px);
+  gap: clamp(2px, 0.7vh, 6px);
+  max-width: min(42vw, 480px);
+}
+
+.s-build__num {
+  color: var(--esp-honey);
+  font-size: clamp(12px, min(1vw + 4px, 2.2vh), 18px);
+}
+
+.s-build__name {
+  font-size: clamp(20px, min(2.3vw, 4.1vh), 42px);
+  line-height: 1.02;
+}
+
+.s-build__desc {
+  font-size: clamp(13px, min(0.5vw + 9px, 2vh), 16px);
+}
+
+.s-build__twist {
+  top: calc(var(--topbar-h) + 18px);
+}
+
+.s-build__twist-k {
+  color: var(--esp-honey);
+}
+
+.s-build__progress {
+  background: rgba(250, 246, 232, 0.24);
+}
+
+.s-build__progress span {
+  background: var(--esp-honey);
+}
+
+/* ==========================================================================
+   05 — Horizontal Gallery (Warm Parchment Paper)
+   ========================================================================== */
+.s-gallery {
+  background: var(--esp-parchment);
+  color: var(--esp-espresso);
+}
+
+.s-gallery__head {
+  top: calc(var(--topbar-h) + 16px);
+}
+
+.s-gallery__giant {
+  color: var(--esp-espresso);
+  opacity: 0.06;
+}
+
+.s-gallery__kicker {
+  color: var(--esp-cinnamon);
+}
+
+.card__media {
+  background: var(--esp-espresso);
+  box-shadow: 0 40px 70px -40px rgba(35, 14, 3, 0.5);
+}
+
+.card__media::after {
+  background: linear-gradient(transparent, rgba(35, 14, 3, 0.58));
+}
+
+.card__title img {
+  filter: drop-shadow(0 4px 18px rgba(35, 14, 3, 0.4));
+}
+
+.card__num {
+  color: var(--esp-amber);
+}
+
+.card--end {
+  background: var(--esp-amber);
+  color: var(--esp-cream);
+  box-shadow: inset 0 0 0 8px rgba(250, 246, 232, 0.28);
+}
+
+/* ==========================================================================
+   06 — Menu Names Ticker (Warm Amber Band)
+   ========================================================================== */
+.s-names {
+  background: var(--esp-amber);
+  color: var(--esp-cream);
+}
+
+.s-names__k,
+.s-names__cta {
+  color: var(--esp-espresso);
+}
+
+.s-names__fr {
+  color: var(--esp-cream);
+}
+
+/* ==========================================================================
+   07 — Community / Story (Warm Parchment, Seamless Wave)
+   ========================================================================== */
+.s-amigos {
+  background: var(--esp-parchment);
+  color: var(--esp-espresso);
+}
+
+.s-amigos.edge-wave::before {
+  background: var(--esp-parchment);
+}
+
+.s-amigos__k,
+.s-amigos__how em {
+  color: var(--esp-cinnamon);
+}
+
+.duo__frame,
+.duo__illu-in {
+  background: var(--esp-cream);
+}
+
+.duo__line {
+  background: var(--esp-amber);
+}
+
+.pola {
+  box-shadow: 0 30px 60px -30px rgba(35, 14, 3, 0.42);
+}
+
+.pola figcaption {
+  color: var(--esp-espresso);
+}
+
+.s-amigos__how b {
+  background: var(--esp-amber);
+  color: var(--esp-cream);
+}
+
+/* ==========================================================================
+   08 — Hours (Cinnamon → Espresso, Seamless Scalloped Wave)
+   ========================================================================== */
+.s-hours {
+  background: linear-gradient(180deg, var(--esp-cinnamon) 0%, var(--esp-espresso) 100%);
+  color: var(--esp-cream);
+}
+
+.s-hours.edge-wave::before {
+  background: var(--esp-cinnamon);
+}
+
+.s-hours__disc {
+  background: radial-gradient(circle, rgba(211, 130, 3, 0.42) 0%, rgba(211, 130, 3, 0) 70%);
+}
+
+.s-hours__picto,
+.s-hours__k,
+.hours__time i,
+.s-hours__sign {
+  color: var(--esp-honey);
+}
+
+.hours__row.is-today {
+  background: var(--esp-amber);
+  color: var(--esp-cream);
+}
+
+.hours__row.is-today .hours__time i {
+  color: var(--esp-espresso);
+}
+
+.hours__today {
+  background: var(--esp-cream);
+  color: var(--esp-espresso);
+}
+
+/* ==========================================================================
+   09 — Visit & Map (Warm Amber, Seamless Wave, Parchment Map Dissolve)
+   ========================================================================== */
+.s-visit {
+  background: var(--esp-amber);
+  color: var(--esp-cream);
+}
+
+.s-visit.edge-wave::before {
+  background: var(--esp-amber);
+}
+
+.s-visit__marquee-track {
+  -webkit-text-stroke-color: rgba(250, 246, 232, 0.22);
+}
+
+.s-visit__marquee-track em {
+  -webkit-text-stroke-color: rgba(62, 24, 3, 0.34);
+}
+
+.s-visit__k,
+.s-visit__picto {
+  color: var(--esp-espresso);
+}
+
+.s-visit__live {
+  background: rgba(35, 14, 3, 0.26);
+  border: 1px solid rgba(250, 246, 232, 0.18);
+}
+
+.s-visit__live .countdown__label,
+.s-visit__live .countdown__clock b,
+.s-visit__live .countdown__open span:first-child {
+  color: var(--esp-honey);
+}
+
+.s-visit__bubble {
+  background: var(--esp-cream);
+  color: var(--esp-espresso);
+}
+
+.s-visit__pictos li:hover .s-visit__bubble {
+  background: var(--esp-espresso);
+  color: var(--esp-honey);
+}
+
+.vmap__frame {
+  background: var(--esp-espresso);
+  box-shadow:
+    0 50px 90px -40px rgba(35, 14, 3, 0.58),
+    0 0 0 8px rgba(250, 246, 232, 0.22);
+}
+
+/* Keeps the satellite → parchment blueprint dissolve crisp for the OSM road canvas */
+.vmap__tint {
+  background: var(--esp-cream);
+  mix-blend-mode: normal;
+}
+
+.vmap__poi {
+  background: var(--esp-espresso);
+  color: var(--esp-cream);
+}
+
+.vmap__poi::before {
+  background: var(--esp-honey);
+}
+
+.vmap__pin {
+  background: var(--esp-espresso);
+  color: var(--esp-cream);
+}
+
+.vmap__ripple {
+  border-color: var(--esp-amber);
+}
+
+.vmap__aqui {
+  background: var(--esp-honey);
+  color: var(--esp-espresso);
+}
+
+.vmap__aqui small {
+  color: var(--esp-cinnamon);
+}
+
+.vmap__credit {
+  color: rgba(250, 246, 232, 0.82);
+}
+
+.s-visit__illu {
+  background: var(--esp-cream);
+  box-shadow: 0 20px 40px -20px rgba(35, 14, 3, 0.55);
+}
+
+.visit-dish {
+  color: var(--esp-espresso);
+}
+
+/* ==========================================================================
+   10 — Footer / Rain Finale (Espresso → Cocoa, Seamless Wave)
+   ========================================================================== */
+.s-end {
+  background: linear-gradient(180deg, var(--esp-espresso) 0%, var(--esp-cocoa) 100%);
+  color: var(--esp-cream);
+}
+
+.s-end.edge-wave::before {
+  background: var(--esp-espresso);
+}
+
+.s-end__bar {
+  background: var(--esp-cream);
+  color: var(--esp-espresso);
+  border: 1px solid rgba(250, 246, 232, 0.28);
+  transition: background 0.35s var(--ease), color 0.35s var(--ease), border-color 0.35s var(--ease);
+}
+
+.s-end__bar:hover,
+.s-end__bar:focus-visible {
+  background: var(--esp-amber);
+  border-color: var(--esp-honey);
+  color: var(--esp-cream);
+}
+
+.s-end__trad,
+.s-end__hint,
+.credit__toque,
+.credit__es,
+.s-end__links a:hover {
+  color: var(--esp-honey);
+}
+
+.s-end__meta {
+  border-top-color: rgba(250, 246, 232, 0.28);
+}
+
+.credit__ole {
+  background: var(--esp-amber);
+  color: var(--esp-cream);
+}
+
+.credit__bubble {
+  background: var(--esp-cream);
+  color: var(--esp-espresso);
+  box-shadow: 0 14px 30px -14px rgba(35, 14, 3, 0.6);
+}
+
+/* ==========================================================================
+   Mobile Adjustments (≤ 760px) — Zero Clipping & Balanced Hero Spacing
+   ========================================================================== */
+@media (max-width: 760px) {
+  :root {
+    --topbar-pad-top: 12px;
+    --topbar-logo-size: 54px;
+    --topbar-h: calc(var(--topbar-pad-top) + var(--topbar-logo-size) + 10px);
+  }
+
+  header.topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 10px;
+    padding:
+      calc(var(--topbar-pad-top) + env(safe-area-inset-top, 0px))
+      var(--gutter)
+      10px;
+  }
+
+  header.topbar > .topbar__logo {
+    width: var(--topbar-logo-size);
+    height: var(--topbar-logo-size);
+    padding: 2px;
+  }
+
+  header.topbar > .topbar__status {
+    min-width: 0;
+    max-width: 100%;
+    padding: 8px 11px;
+    gap: 7px;
+    font-size: 10px;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .s-hero__title {
+    top: 39%;
+    width: 92vw;
+  }
+
+  .s-hero__stamp {
+    top: auto;
+    bottom: 34%;
+    right: var(--gutter);
+    width: 84px;
+  }
+
+  .s-end__links a {
+    border-color: rgba(250, 246, 232, 0.36);
+  }
+
+  .s-build__intro {
+    max-width: 100%;
+  }
+
+  .s-build__title {
+    font-size: clamp(26px, 7.6vw, 38px);
+    white-space: normal;
+  }
+
+  .s-build__steps {
+    max-width: 92vw;
+  }
+}
