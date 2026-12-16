@@ -26,7 +26,7 @@
   --bordeaux: var(--esp-espresso);
   --brun: var(--esp-cinnamon);
 
-  /* Synchronized Topbar Geometry (keeps circular logo2.svg 100% unclipped) */
+  /* Synchronized Topbar Geometry (keeps circular logo2.svg unclipped) */
   --topbar-pad-top: clamp(16px, 1.6vw, 24px);
   --topbar-logo-size: clamp(68px, 5.4vw, 84px);
   --topbar-h: calc(var(--topbar-pad-top) + var(--topbar-logo-size) + 12px);
@@ -279,7 +279,7 @@ header.topbar > .topbar__link:focus-visible {
 }
 
 /* ==========================================================================
-   01 — Hero (Warm Amber Glow + Clean Clearance Below Topbar & Kicker)
+   01 — Hero (Warm Amber Glow + Stacked Kicker Below Topbar)
    ========================================================================== */
 .s-hero {
   padding-top: calc(var(--topbar-h) + 18px);
@@ -294,8 +294,11 @@ header.topbar > .topbar__link:focus-visible {
 }
 
 .s-hero__kicker {
+  flex-direction: column;
   align-items: center;
   text-align: center;
+  gap: 6px;
+  line-height: 1.2;
 }
 
 .s-hero__title {
@@ -419,7 +422,7 @@ header.topbar > .topbar__link:focus-visible {
 }
 
 .s-build__title {
-  /* Scales by both vw and vh so both lines stay crisp & never collide with .s-build__steps */
+  /* Scales by both vw and vh so both lines stay crisp & clear of .s-build__steps */
   font-size: clamp(24px, min(3.1vw, 5.1vh), 58px);
   line-height: 0.96;
   white-space: nowrap;
@@ -779,9 +782,6 @@ header.topbar > .topbar__link:focus-visible {
 }
 
 /* ==========================================================================
-   Mobile Adjustments (≤ 760px) — Zero Clipping & Balanced Hero Spacing
-   ========================================================================== */
-/* ==========================================================================
    Inline Ayesha Lettering & 16-Item Menu Title SVGs
    ========================================================================== */
 .s-amigos__title svg,
@@ -866,9 +866,9 @@ header.topbar > .topbar__link:focus-visible {
 }
 
 /* Hero rotating stamp centerpiece: crisp upright mixer whipping inside the spinning ring */
-.ayesha-mixer--stamp {
-  width: 50% !important;
-  height: 50% !important;
+.stamp .ayesha-mixer--stamp {
+  width: 50%;
+  height: 50%;
 }
 
 .ayesha-mixer--stamp .ayesha-mixer__body {
@@ -932,7 +932,21 @@ header.topbar > .topbar__link:focus-visible {
   50% { opacity: 1; transform: scale(1.12); }
 }
 
-   @media (max-width: 760px) {
+@media (prefers-reduced-motion: reduce) {
+  .intro__pincho,
+  .ayesha-mixer__body,
+  .ayesha-mixer__head,
+  .ayesha-mixer__whisk,
+  .ayesha-mixer__beater,
+  .ayesha-mixer__sparks {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Mobile Adjustments (≤ 760px) — Zero Clipping & Balanced Hero Spacing
+   ========================================================================== */
+@media (max-width: 760px) {
   :root {
     --topbar-pad-top: 12px;
     --topbar-logo-size: 54px;
@@ -964,8 +978,12 @@ header.topbar > .topbar__link:focus-visible {
     text-align: center;
   }
 
+  .s-hero__kicker {
+    gap: 4px;
+  }
+
   .s-hero__title {
-    top: 39%;
+    top: 41%;
     width: 92vw;
   }
 
@@ -974,10 +992,6 @@ header.topbar > .topbar__link:focus-visible {
     bottom: 34%;
     right: var(--gutter);
     width: 84px;
-  }
-
-  .s-end__links a {
-    border-color: rgba(250, 246, 232, 0.36);
   }
 
   .s-build__intro {
@@ -991,5 +1005,9 @@ header.topbar > .topbar__link:focus-visible {
 
   .s-build__steps {
     max-width: 92vw;
+  }
+
+  .s-end__links a {
+    border-color: rgba(250, 246, 232, 0.36);
   }
 }
