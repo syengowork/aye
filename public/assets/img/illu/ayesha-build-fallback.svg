@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 460" width="640" height="460" role="img" aria-label="Ayesha gourmet spiced burger illustration">
+  <title>Ayesha Gourmet Spiced Burger</title>
+  <!-- Slate board -->
+  <path d="M 106 376 L 534 376 L 560 404 L 80 404 Z" fill="#2A2624" stroke="#3E1803" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Bottom brioche heel -->
+  <path d="M 188 334 L 452 334 L 444 370 Q 440 384, 412 384 L 228 384 Q 200 384, 196 370 Z" fill="#D38203" stroke="#3E1803" stroke-width="6.5" stroke-linejoin="round"/>
+  <!-- Flame-seared beef patty -->
+  <rect x="172" y="286" width="296" height="52" rx="24" fill="#522613" stroke="#3E1803" stroke-width="6.5"/>
+  <!-- Melted cheddar triangles -->
+  <path d="M 184 286 L 456 286 L 414 334 L 352 298 L 288 342 L 226 298 Z" fill="#E8A328" stroke="#3E1803" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Lettuce wave -->
+  <path d="M 164 276 Q 194 252, 228 272 Q 264 248, 302 270 Q 340 248, 378 270 Q 416 250, 456 272 Q 472 282, 464 294 L 176 294 Q 160 288, 164 276 Z" fill="#3D7E2A" stroke="#3E1803" stroke-width="5.5"/>
+  <!-- Heirloom tomato -->
+  <rect x="202" y="250" width="236" height="22" rx="10" fill="#D63B25" stroke="#3E1803" stroke-width="5.5"/>
+  <!-- Domed brioche crown + sesame seeds -->
+  <path d="M 184 252 C 184 150, 456 150, 456 252 Z" fill="#D27916" stroke="#3E1803" stroke-width="6.5" stroke-linejoin="round"/>
+  <g fill="#FAF6E8">
+    <ellipse cx="260" cy="204" rx="9" ry="4.5" transform="rotate(-18 260 204)"/>
+    <ellipse cx="316" cy="184" rx="9" ry="4.5" transform="rotate(8 316 184)"/>
+    <ellipse cx="376" cy="202" rx="9" ry="4.5" transform="rotate(20 376 202)"/>
+    <ellipse cx="290" cy="224" rx="8.5" ry="4.2" transform="rotate(12 290 224)"/>
+    <ellipse cx="352" cy="224" rx="8.5" ry="4.2" transform="rotate(-14 352 224)"/>
+  </g>
+  <!-- Waving Ayesha skewer -->
+  <line x1="320" y1="68" x2="320" y2="178" stroke="#FAF6E8" stroke-width="7" stroke-linecap="round"/>
+  <path d="M 322 76 Q 374 66, 424 80 L 424 134 Q 374 122, 322 132 Z" fill="#3E1803" stroke="#FAF6E8" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M 372.0 91.0 L 375.6 100.4 L 385.0 104.0 L 375.6 107.6 L 372.0 117.0 L 368.4 107.6 L 359.0 104.0 L 368.4 100.4 Z" fill="#E8A328"/>
+</svg>

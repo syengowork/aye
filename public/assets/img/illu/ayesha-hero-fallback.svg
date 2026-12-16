@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" width="640" height="520" role="img" aria-label="Ayesha two-tier celebration cake illustration">
+  <title>Ayesha Celebration Cake</title>
+  <ellipse cx="320" cy="462" rx="188" ry="26" fill="#3E1803" opacity="0.22"/>
+
+  <!-- Cake board -->
+  <ellipse cx="320" cy="442" rx="176" ry="28" fill="#FAF6E8" stroke="#3E1803" stroke-width="7"/>
+
+  <!-- Bottom tier (rose buttercream) -->
+  <path d="M 184 300 L 184 426 C 184 446, 456 446, 456 426 L 456 300 Z" fill="#E85A71" stroke="#3E1803" stroke-width="7" stroke-linejoin="round"/>
+  <ellipse cx="320" cy="300" rx="136" ry="24" fill="#F17B8E" stroke="#3E1803" stroke-width="7"/>
+  <!-- Piped rosettes along bottom tier -->
+  <g fill="none" stroke="#FAF6E8" stroke-width="5.5" opacity="0.72">
+    <circle cx="222" cy="364" r="20"/><circle cx="270" cy="374" r="21"/><circle cx="320" cy="378" r="22"/>
+    <circle cx="370" cy="374" r="21"/><circle cx="418" cy="364" r="20"/>
+    <circle cx="246" cy="410" r="17"/><circle cx="296" cy="416" r="18"/><circle cx="346" cy="416" r="18"/><circle cx="394" cy="410" r="17"/>
+  </g>
+
+  <!-- Top tier (blush buttercream) -->
+  <path d="M 228 190 L 228 294 C 228 310, 412 310, 412 294 L 412 190 Z" fill="#F4AFC0" stroke="#3E1803" stroke-width="7" stroke-linejoin="round"/>
+  <ellipse cx="320" cy="190" rx="92" ry="18" fill="#FAD3DE" stroke="#3E1803" stroke-width="7"/>
+  <!-- Pearl border between tiers -->
+  <g fill="#FAF6E8" stroke="#3E1803" stroke-width="3.5">
+    <circle cx="234" cy="296" r="7"/><circle cx="256" cy="302" r="7"/><circle cx="278" cy="306" r="7"/>
+    <circle cx="300" cy="308" r="7"/><circle cx="322" cy="308" r="7"/><circle cx="344" cy="307" r="7"/>
+    <circle cx="366" cy="304" r="7"/><circle cx="388" cy="300" r="7"/><circle cx="408" cy="294" r="7"/>
+  </g>
+
+  <!-- Waving Espresso Ayesha flag -->
+  <line x1="320" y1="62" x2="320" y2="190" stroke="#FAF6E8" stroke-width="8" stroke-linecap="round"/>
+  <line x1="320" y1="62" x2="320" y2="190" stroke="#3E1803" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 322 72 Q 378 60, 434 76 L 434 134 Q 378 120, 322 132 Z" fill="#3E1803" stroke="#FAF6E8" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="320" cy="58" r="8" fill="#E8A328" stroke="#3E1803" stroke-width="3.5"/>
+  <path d="M 378.0 86.0 L 381.9 96.1 L 392.0 100.0 L 381.9 103.9 L 378.0 114.0 L 374.1 103.9 L 364.0 100.0 L 374.1 96.1 Z" fill="#E8A328"/>
+
+  <!-- Floating spice stars & warm brown egg accents -->
+  <path d="M 140.0 192.0 L 145.0 205.0 L 158.0 210.0 L 145.0 215.0 L 140.0 228.0 L 135.0 215.0 L 122.0 210.0 L 135.0 205.0 Z" fill="#FAF6E8"/>
+  <path d="M 508.0 204.0 L 513.6 218.4 L 528.0 224.0 L 513.6 229.6 L 508.0 244.0 L 502.4 229.6 L 488.0 224.0 L 502.4 218.4 Z" fill="#E8A328"/>
+  <path d="M 476.0 116.0 L 479.4 124.6 L 488.0 128.0 L 479.4 131.4 L 476.0 140.0 L 472.6 131.4 L 464.0 128.0 L 472.6 124.6 Z" fill="#FAF6E8"/>
+  <path d="M 168.0 111.0 L 171.6 120.4 L 181.0 124.0 L 171.6 127.6 L 168.0 137.0 L 164.4 127.6 L 155.0 124.0 L 164.4 120.4 Z" fill="#E8A328"/>
+  <ellipse cx="132" cy="316" rx="22" ry="29" transform="rotate(-18 132 316)" fill="#BA7847" stroke="#3E1803" stroke-width="5.5"/>
+  <ellipse cx="516" cy="328" rx="20" ry="26" transform="rotate(22 516 328)" fill="#A46236" stroke="#3E1803" stroke-width="5.5"/>
+</svg>

@@ -1,3 +1,25 @@
+import rawAyeshaMapData from './ayeshaMapData.json';
+
+interface VmapPoi {
+  name: string;
+  kind: string;
+  x: number;
+  y: number;
+  d: number;
+}
+
+interface VmapData {
+  w: number;
+  h: number;
+  bar: [number, number];
+  roads: Array<{ w: number; d: number; dash: boolean; p: number[] }>;
+  buildings: Array<{ d: number; p: number[] }>;
+  water: Array<{ w: number; d: number; p: number[] }>;
+  pois: VmapPoi[];
+}
+
+const ayeshaMapData = rawAyeshaMapData as unknown as VmapData;
+
 const BRAND = {
   amber: '#D38203',
   caramel: '#B86B04',
@@ -190,6 +212,155 @@ const INTRO_MSGS = `<ul class="intro__msgs" style="--n:10">
 		<li style="--i:9">Fresh out of the kitchen. Ready!</li>
 		</ul>`;
 
+const MENU_TITLE_MAP: Record<string, { label: string; eyebrow: string; main: string }> = {
+  // Row 1 — Savory & Spice
+  'le-suisse': { label: 'The Ayesha Burger', eyebrow: 'The Ayesha', main: 'BURGER' },
+  'le-piqo': { label: 'Spiced Loaded Fries', eyebrow: 'Spiced', main: 'LOADED FRIES' },
+  'le-berger': { label: 'Masala Wings', eyebrow: 'House', main: 'MASALA WINGS' },
+  'le-chef': { label: "Chef's Spice Box", eyebrow: 'Chef’s', main: 'SPICE BOX' },
+  'le-doux': { label: 'Honey Garlic Glaze', eyebrow: 'Honey Garlic', main: 'GLAZE' },
+  'le-pecheur': { label: 'Crispy Samosas', eyebrow: 'Crispy', main: 'SAMOSAS' },
+  'le-chalutier': { label: 'Zesty Chicken Sliders', eyebrow: 'Zesty Chicken', main: 'SLIDERS' },
+  'le-sudiste': { label: 'Coastal Spice Grill', eyebrow: 'Coastal', main: 'SPICE GRILL' },
+  // Row 2 — Sweet & Pastry
+  'la-suissesse': { label: 'Velvet Celebration Cake', eyebrow: 'Velvet', main: 'CELEBRATION CAKE' },
+  'la-bergere': { label: 'Honey Butter Croissant', eyebrow: 'Honey Butter', main: 'CROISSANT' },
+  'la-cheffe': { label: "Ayesha's Signature Bake", eyebrow: 'Ayesha’s', main: 'SIGNATURE BAKE' },
+  'la-douce': { label: 'Sweet Vanilla Swirl', eyebrow: 'Sweet Vanilla', main: 'SWIRL' },
+  'la-pecheuse': { label: 'Spiced Cinnamon Roll', eyebrow: 'Spiced', main: 'CINNAMON ROLL' },
+  'la-chalutiere': { label: 'Caramel Brioche Tart', eyebrow: 'Caramel', main: 'BRIOCHE TART' },
+  'la-sudiste': { label: 'Cardamom Swahili Buns', eyebrow: 'Cardamom', main: 'SWAHILI BUNS' },
+  'la-forestiere': { label: 'Dark Cocoa Brownie', eyebrow: 'Dark Cocoa', main: 'BROWNIE' },
+};
+
+function buildMenuTitleSvg(slug: string, isDecorative: boolean): string {
+  const entry = MENU_TITLE_MAP[slug];
+  if (!entry) return '';
+  const w = Math.max(560, Math.round(entry.main.length * 64 + 140));
+  const cx = w / 2;
+  const a11y = isDecorative
+    ? 'aria-hidden="true" focusable="false"'
+    : `role="img" aria-label="${entry.label}"`;
+
+  return `<svg class="ayesha-title-svg" ${a11y} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 170" width="${w}" height="170">
+    <text x="${cx}" y="52" text-anchor="middle" font-family="var(--font-esp-script), 'Dancing Script', cursive" fill="${BRAND.espresso}" font-size="44" font-weight="700">${entry.eyebrow}</text>
+    <text x="${cx}" y="132" text-anchor="middle" font-family="var(--font-esp-serif), 'Cormorant Garamond', Georgia, serif" fill="${BRAND.cream}" font-size="76" font-weight="700" letter-spacing="3">${entry.main}</text>
+  </svg>`;
+}
+
+const PINCH_OF_SPICE_SVG = `<svg class="ayesha-lettering ayesha-lettering--amigos" data-sign role="img" aria-label="a pinch of spice, a whole lot of love" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 390">
+  <g transform="rotate(-3.2 550 195)">
+    <path d="M 190 326 Q 545 292, 915 316 Q 740 338, 220 342 Z" fill="${BRAND.amber}" opacity="0.22"/>
+    <text x="540" y="148" text-anchor="middle" font-family="var(--font-esp-script), 'Dancing Script', cursive" fill="${BRAND.espresso}" font-size="136" font-weight="700" letter-spacing="-1">a pinch of spice,</text>
+    <text x="562" y="294" text-anchor="middle" font-family="var(--font-esp-script), 'Dancing Script', cursive" fill="${BRAND.cinnamon}" font-size="136" font-weight="700" letter-spacing="-1">a whole lot of <tspan fill="${BRAND.amber}">love</tspan></text>
+    <path d="M 955 68 L 960 81 L 973 86 L 960 91 L 955 104 L 950 91 L 937 86 L 950 81 Z" fill="${BRAND.amber}"/>
+    <path d="M 992 110.5 L 994.7 117.3 L 1001.5 120 L 994.7 122.7 L 992 129.5 L 989.3 122.7 L 982.5 120 L 989.3 117.3 Z" fill="${BRAND.honey}"/>
+    <path d="M 128 252 L 131.6 261.4 L 141 265 L 131.6 268.6 L 128 278 L 124.4 268.6 L 115 265 L 124.4 261.4 Z" fill="${BRAND.amber}"/>
+  </g>
+</svg>`;
+
+const BAKED_WITH_LOVE_SVG = `<svg class="ayesha-lettering ayesha-lettering--def" data-sign role="img" aria-label="baked and spiced with love" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320">
+  <g transform="rotate(-4.5 450 160)">
+    <text x="445" y="138" text-anchor="middle" font-family="var(--font-esp-script), 'Dancing Script', cursive" fill="${BRAND.espresso}" font-size="112" font-weight="700">baked &amp; spiced</text>
+    <text x="480" y="246" text-anchor="middle" font-family="var(--font-esp-script), 'Dancing Script', cursive" fill="${BRAND.amber}" font-size="108" font-weight="700">with love.</text>
+    <path d="M 160 278 Q 450 250, 765 270" fill="none" stroke="${BRAND.espresso}" stroke-width="6.5" stroke-linecap="round" opacity="0.72"/>
+    <path d="M 795 183 L 799.2 193.8 L 810 198 L 799.2 202.2 L 795 213 L 790.8 202.2 L 780 198 L 790.8 193.8 Z" fill="${BRAND.amber}"/>
+    <path d="M 115 90 L 118.4 98.6 L 127 102 L 118.4 105.4 L 115 114 L 111.6 105.4 L 103 102 L 111.6 98.6 Z" fill="${BRAND.honey}"/>
+  </g>
+</svg>`;
+
+const HOURS_SIGN_SVG = `<p class="s-hours__sign">
+	<span class="sr-only">Handmade with love — Everything spice and pastry</span>
+	<svg data-sign="" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 180" fill="currentColor">
+		<text x="460" y="122" text-anchor="middle" font-family="var(--font-esp-script), 'Dancing Script', cursive" font-size="116" font-weight="700">crafted fresh daily.</text>
+	</svg>
+</p>`;
+
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function buildAyeshaMapHtml(data: VmapData): string {
+  const { w, h, bar, pois } = data;
+  const barLeft = ((bar[0] / w) * 100).toFixed(2);
+  const barTop = ((bar[1] / h) * 100).toFixed(2);
+
+  const poiSpans = (pois || [])
+    .filter((p) => p.kind === 'poi')
+    .map((p, idx) => {
+      const left = ((p.x / w) * 100).toFixed(2);
+      const top = ((p.y / h) * 100).toFixed(2);
+      return `<span class="vmap__poi vmap__poi--${idx + 1}" style="left:${left}%;top:${top}%" data-d="${p.d}">${escapeHtml(p.name)}</span>`;
+    })
+    .join('\n\t\t\t\t\t');
+
+  return `<figure class="vmap" data-map data-vmap aria-label="Map of Ayesha Kitchen — Everything Spice and Pastry in Nairobi">
+				<div class="vmap__frame">
+					<img src="/assets/img/map/ayesha-sat.webp" alt="" loading="lazy" decoding="async" width="${w}" height="${h}" class="vmap__sat">
+					<span class="vmap__tint" aria-hidden="true"></span>
+					<canvas class="vmap__lines" data-vmap-canvas aria-hidden="true"></canvas>
+					<span class="vmap__bar" style="left:${barLeft}%;top:${barTop}%" data-d="0">
+						<span class="vmap__ripple" aria-hidden="true"></span>
+						<span class="vmap__ripple vmap__ripple--2" aria-hidden="true"></span>
+						<span class="vmap__pin" aria-hidden="true"><b>A</b></span>
+						<span class="vmap__aqui">Here! <small>Ayesha Kitchen</small></span>
+					</span>
+					${poiSpans}
+				</div>
+				<figcaption class="vmap__credit">Map © OpenStreetMap contributors · Imagery © Mapbox</figcaption>
+			</figure>
+			<script type="application/json" id="vmap-data">${JSON.stringify(data)}</script>`;
+}
+
+const HALAL_COFFEE_ICON = `<svg class="marquee__icon" aria-hidden="true" focusable="false" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M22 10c-3 4 3 6 0 10M32 8c-3 4 3 6 0 10M42 10c-3 4 3 6 0 10"/>
+  <path d="M16 24h32l-4 30a4 4 0 0 1-4 3H24a4 4 0 0 1-4-3l-4-30Z"/>
+  <path d="M13 24h38M19 36h26M20 46h24"/>
+</svg>`;
+
+const HALAL_JUICE_ICON = `<svg class="marquee__icon" aria-hidden="true" focusable="false" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="25" y="7" width="14" height="7" rx="2"/>
+  <path d="M27 14v6c0 4-9 8-9 15v18a5 5 0 0 0 5 5h18a5 5 0 0 0 5-5V35c0-7-9-11-9-15v-6"/>
+  <path d="M18 39h28M18 49h28"/>
+</svg>`;
+
+const HALAL_PASTRY_BUBBLE_ICON = `<svg aria-hidden="true" focusable="false" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M14 42c0-11 8-20 18-20s18 9 18 20"/>
+  <path d="M10 42h44a4 4 0 0 1 0 8H10a4 4 0 0 1 0-8Z"/>
+  <path d="M24 23c2 5 2 12 0 19M40 23c-2 5-2 12 0 19M32 14v4"/>
+</svg>`;
+
+function buildStandMixerIcon(extraClass = ''): string {
+  const cls = extraClass ? `${extraClass} ayesha-mixer-icon` : 'ayesha-mixer-icon';
+  return `<svg class="${cls}" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <g class="ayesha-mixer__body">
+    <path class="ayesha-mixer__head" fill="currentColor" fill-rule="evenodd" d="M 17.5 31.5 C 14.5 31.5, 13.5 33.2, 13.5 35.5 C 13.5 37.8, 14.5 39.5, 17.5 39.5 L 18.8 39.5 C 19.8 44.2, 23.8 47.0, 29.5 47.0 L 76.5 47.0 C 88.5 47.0, 96.5 41.2, 96.5 32.8 C 96.5 23.0, 87.5 17.5, 73.0 17.5 L 37.0 17.5 C 25.5 17.5, 19.2 23.2, 18.8 31.5 Z M 23.5 33.6 L 23.5 36.6 L 66.5 36.6 C 67.6 36.6, 68.4 35.9, 68.4 35.1 C 68.4 34.3, 67.6 33.6, 66.5 33.6 Z M 79.0 29.6 A 5.4 5.4 0 1 0 79.0 40.4 A 5.4 5.4 0 1 0 79.0 29.6 Z M 79.0 32.5 A 2.5 2.5 0 1 1 79.0 37.5 A 2.5 2.5 0 1 1 79.0 32.5 Z"/>
+    <path class="ayesha-mixer__base" fill="currentColor" d="M 72.5 49.8 L 90.8 49.8 C 92.2 58.0, 91.8 68.5, 95.8 81.5 C 98.2 89.2, 102.5 93.8, 102.5 98.5 C 102.5 101.8, 99.8 104.0, 96.0 104.0 L 23.5 104.0 C 19.5 104.0, 17.2 101.8, 17.2 98.8 C 17.2 95.6, 19.8 93.5, 24.5 93.5 L 69.5 93.5 C 75.0 93.5, 77.2 89.5, 77.4 81.0 C 77.6 70.5, 76.2 60.0, 72.5 49.8 Z"/>
+    <g class="ayesha-mixer__whisk">
+      <rect x="43.8" y="46.5" width="3.4" height="6.8" rx="1.2" fill="currentColor"/>
+      <rect x="42.2" y="49.5" width="6.6" height="2.4" rx="1.2" fill="currentColor"/>
+      <g class="ayesha-mixer__beater" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M 45.5 52.5 C 34.5 55.2, 32.5 61.0, 37.2 65.2"/>
+        <path d="M 45.5 52.5 C 56.5 55.2, 58.5 61.0, 53.8 65.2"/>
+        <path d="M 45.5 52.5 C 39.8 55.8, 39.0 61.2, 41.8 65.2"/>
+        <path d="M 45.5 52.5 C 51.2 55.8, 52.0 61.2, 49.2 65.2"/>
+        <line x1="45.5" y1="52.5" x2="45.5" y2="65.2"/>
+      </g>
+    </g>
+    <path class="ayesha-mixer__bowl" fill="currentColor" fill-rule="evenodd" d="M 21.5 64.5 L 69.5 64.5 C 71.2 64.5, 72.2 65.5, 72.2 66.8 C 72.2 68.1, 71.2 69.0, 69.5 69.0 L 68.0 69.0 C 67.6 80.5, 63.0 88.2, 55.8 91.2 L 35.2 91.2 C 30.2 89.1, 26.5 85.2, 24.6 79.8 C 21.0 81.5, 16.5 81.2, 13.8 78.8 C 11.4 76.6, 11.4 72.8, 13.8 70.5 C 16.2 68.2, 19.8 68.0, 23.0 69.0 L 21.5 69.0 C 19.8 69.0, 18.8 68.1, 18.8 66.8 C 18.8 65.5, 19.8 64.5, 21.5 64.5 Z M 22.8 72.2 C 20.0 71.3, 17.5 71.8, 16.3 73.1 C 15.2 74.3, 15.3 75.8, 16.4 76.7 C 17.8 77.8, 20.6 77.8, 23.5 76.5 C 23.1 75.1, 22.9 73.7, 22.8 72.2 Z M 29.0 72.6 C 28.4 72.6, 28.0 73.2, 28.1 73.9 C 28.8 79.5, 31.4 84.0, 35.5 86.6 C 36.2 87.0, 37.0 86.7, 37.3 86.1 C 37.6 85.4, 37.3 84.6, 36.6 84.2 C 33.1 82.0, 31.1 78.3, 30.5 73.6 C 30.4 73.0, 29.8 72.6, 29.0 72.6 Z"/>
+    <g class="ayesha-mixer__sparks" fill="currentColor">
+      <path d="M 106 20 L 107.8 24.2 L 112 26 L 107.8 27.8 L 106 32 L 104.2 27.8 L 100 26 L 104.2 24.2 Z"/>
+      <circle cx="24" cy="14" r="2.2"/>
+      <circle cx="96" cy="12" r="1.8"/>
+    </g>
+  </g>
+</svg>`;
+}
+
 export function applyAyeshaBrand(html: string): string {
   let out = html;
 
@@ -309,10 +480,7 @@ export function applyAyeshaBrand(html: string): string {
     /<p class="s-def__syn">[\s\S]*?<\/p>/,
     '<p class="s-def__syn"><strong>Synonyms :</strong> <mark>handmade with love</mark>, buttercream craft, bold house spice</p>'
   );
-  out = out.replace(
-    /alt="Una más y nos vamos"/,
-    'alt="Handmade with love"'
-  );
+  out = out.replace('<p class="s-def__sign" lang="es">', '<p class="s-def__sign">');
 
   // 8. Build section (#pincho — synced to Burger layer-by-layer + Loaded Fries assembly)
   out = out.replace('<p class="s-build__kicker">Pinchos · Cazuelas</p>', '<p class="s-build__kicker">Craft Burgers · Loaded Fries</p>');
@@ -331,7 +499,6 @@ export function applyAyeshaBrand(html: string): string {
   out = out.replace('<span class="s-build__name" lang="es">¡El pic!</span>', '<span class="s-build__name">Sesame Crown</span>');
   out = out.replace('<span class="s-build__desc">Planté. Prêt. ¡Vamos!</span>', '<span class="s-build__desc">Crowned, skewered &amp; handmade with love.</span>');
 
-  // Replace legacy Swiss SVG title images with custom Ayesha Warm Cream + Honey titles
   out = out.replace(
     /<img[^>]*titres\/le-suisse\.svg[^>]*>/,
     `<svg aria-label="The Ayesha Burger" role="img" viewBox="0 0 460 112" xmlns="http://www.w3.org/2000/svg">
@@ -391,10 +558,7 @@ export function applyAyeshaBrand(html: string): string {
 
   // 11. Community / Story section (#amigos)
   out = out.replace('<p class="s-amigos__k">Synonyme : bande d’amigos</p>', '<p class="s-amigos__k">Everything spice and pastry</p>');
-  out = out.replace(
-    'alt="Un poco de todo, mucho de bueno"',
-    'alt="Everything spice and pastry — Handmade with love"'
-  );
+  out = out.replace('<h2 class="s-amigos__title" lang="es">', '<h2 class="s-amigos__title">');
   out = out.replace(
     '<p class="duo__caption"><span>Dessiné par Piqo</span><span>Vécu au Topaze</span></p>',
     '<p class="duo__caption"><span>Handmade with love</span><span>Crafted by Ayesha</span></p>'
@@ -409,23 +573,23 @@ export function applyAyeshaBrand(html: string): string {
 	</p>`
   );
 
-  // 12. Hours section (#horaires)
-  out = out.replace('<p class="s-hours__k">La cuisine est ouverte</p>', '<p class="s-hours__k">Fresh from the kitchen</p>');
+  // 12. Hours section (#horaires — ISO weekdays: 1 = Mon .. 7 = Sun)
+  out = out.replace(
+    '<p class="s-hours__k">La cuisine est ouverte</p>',
+    '<p class="s-hours__k">Fresh from the kitchen <span class="s-hours__halal">100% Halal</span></p>'
+  );
   out = out.replace('<h2 class="s-hours__title" data-split-chars>Horaires</h2>', '<h2 class="s-hours__title" data-split-chars>Opening Hours</h2>');
   out = out.replace('data-days="3,4"', 'data-days="2,3,4,5"');
   out = out.replace('<dt class="hours__days">MER &amp; JEU</dt>', '<dt class="hours__days">TUE – FRI</dt>');
   out = out.replace('<span>18H30</span>', '<span>09:00</span>');
   out = out.replace('<span>22H30</span>', '<span>20:00</span>');
-  out = out.replace('data-days="5"', 'data-days="6,0"');
+  out = out.replace('data-days="5"', 'data-days="6,7"');
   out = out.replace('<dt class="hours__days">VEN</dt>', '<dt class="hours__days">SAT &amp; SUN</dt>');
   out = out.replace('<span>17H00</span>', '<span>10:00</span>');
   out = out.replace('<span>22H30</span>', '<span>21:00</span>');
   out = out.replaceAll('<span class="sr-only">à</span>', '<span class="sr-only">to</span>');
   out = out.replaceAll('<span class="hours__today" lang="es">¡Hoy!</span>', '<span class="hours__today">Today!</span>');
-  out = out.replace(
-    '<span class="sr-only">El gusto por lo bueno</span>',
-    '<span class="sr-only">Handmade with love — Everything spice and pastry</span>'
-  );
+  out = out.replace(/<p class="s-hours__sign"[^>]*>[\s\S]*?<\/p>/, HOURS_SIGN_SVG);
 
   // 13. Visit / Location section (#acces)
   out = out.replaceAll(
@@ -461,15 +625,31 @@ export function applyAyeshaBrand(html: string): string {
   out = out.replace('<span>Un poco picante</span>', '<span>Signature Spice</span>');
   out = out.replace('<span>Twint</span>', '<span>M-Pesa</span>');
 
-  // Map pin & circular ring text
-  out = out.replace(
-    '<span class="vmap__pin" aria-hidden="true"><b>T</b></span>',
-    '<span class="vmap__pin" aria-hidden="true"><b>A</b></span>'
-  );
-  out = out.replace(
-    '<span class="vmap__aqui" lang="es">¡Aquí! <small>Bar Le Topaze</small></span>',
-    '<span class="vmap__aqui">Here! <small>Ayesha Kitchen</small></span>'
-  );
+  // Interactive map: use generated Nairobi map once populated; otherwise keep existing blueprint safely branded
+  if (Array.isArray(ayeshaMapData.roads) && ayeshaMapData.roads.length > 0) {
+    out = out.replace(
+      /<figure class="vmap"[\s\S]*?<script type="application\/json" id="vmap-data">[\s\S]*?<\/script>/,
+      buildAyeshaMapHtml(ayeshaMapData)
+    );
+  } else {
+    out = out.replace(
+      /aria-label="Plan de Vicques[^"]*"/,
+      'aria-label="Map of Ayesha Kitchen — Everything Spice and Pastry"'
+    );
+    out = out.replace(
+      '<span class="vmap__pin" aria-hidden="true"><b>T</b></span>',
+      '<span class="vmap__pin" aria-hidden="true"><b>A</b></span>'
+    );
+    out = out.replace(
+      '<span class="vmap__aqui" lang="es">¡Aquí! <small>Bar Le Topaze</small></span>',
+      '<span class="vmap__aqui">Here! <small>Ayesha Kitchen</small></span>'
+    );
+    out = out.replace(
+      '<figcaption class="vmap__credit">Plan © contributeurs OpenStreetMap · Image © swisstopo</figcaption>',
+      '<figcaption class="vmap__credit">Map © OpenStreetMap contributors</figcaption>'
+    );
+  }
+
   out = out.replace(
     '<textPath href="#visit-ring-path">¡QUE APROVECHE! · RTE PRINCIPALE 28 · VICQUES · </textPath>',
     '<textPath href="#visit-ring-path">HANDMADE WITH LOVE · EVERYTHING SPICE &amp; PASTRY · AYESHA · </textPath>'
@@ -534,6 +714,73 @@ export function applyAyeshaBrand(html: string): string {
   out = out.replace(
     '<p class="s-end__hint" data-rain-hint>Psst… touche les pinchos.</p>',
     '<p class="s-end__hint" data-rain-hint>Psst… tap &amp; toss the treats.</p>'
+  );
+
+  // 14b. Replace legacy brush-script callouts, all 16 French menu titles, pincho icons, beer/wine icons, & legacy illustrations
+  out = out.replace(/<img[^>]*lettrages\/un-poco\.webp[^>]*>/g, PINCH_OF_SPICE_SVG);
+  out = out.replace(/<img[^>]*lettrages\/una-mas\.webp[^>]*>/g, BAKED_WITH_LOVE_SVG);
+
+  out = out.replace(
+    /<img[^>]*titres\/([a-z0-9-]+)\.webp[^>]*>/gi,
+    (match, slug: string) => {
+      const key = slug.toLowerCase();
+      if (!MENU_TITLE_MAP[key]) return match;
+      const isDecorative = /alt=""/.test(match);
+      return buildMenuTitleSvg(key, isDecorative);
+    }
+  );
+
+  // Replace all 5 legacy pincho icons (intro, hero stamp, marquee x2, footer credit) with animated Ayesha Stand Mixer
+  out = out.replace(
+    /<svg\b[^>]*>(?:(?!<\/svg>)[\s\S])*?id="tp2-clip_1"(?:(?!<\/svg>)[\s\S])*?<\/svg>/,
+    buildStandMixerIcon('ayesha-mixer--intro')
+  );
+  out = out.replace(
+    /<svg\b[^>]*>(?:(?!<\/svg>)[\s\S])*?id="tp5-clip_1"(?:(?!<\/svg>)[\s\S])*?<\/svg>/,
+    buildStandMixerIcon('stamp__icon ayesha-mixer--stamp')
+  );
+  out = out.replace(
+    /<svg\b[^>]*>(?:(?!<\/svg>)[\s\S])*?id="tp(?:6|10)-clip_1"(?:(?!<\/svg>)[\s\S])*?<\/svg>/g,
+    buildStandMixerIcon('marquee__icon ayesha-mixer--marquee')
+  );
+  out = out.replace(
+    /<svg\b[^>]*>(?:(?!<\/svg>)[\s\S])*?id="tp24-clip_1"(?:(?!<\/svg>)[\s\S])*?<\/svg>/,
+    buildStandMixerIcon('ayesha-mixer--footer')
+  );
+
+  // Replace legacy beer & wine SVG icons in marquee & visit bubbles with halal café & pastry icons
+  out = out.replace(
+    /<svg\b[^>]*>(?:(?!<\/svg>)[\s\S])*?id="tp(?:8|12)-clip_1"(?:(?!<\/svg>)[\s\S])*?<\/svg>/g,
+    HALAL_COFFEE_ICON
+  );
+  out = out.replace(
+    /<svg\b[^>]*>(?:(?!<\/svg>)[\s\S])*?id="tp(?:9|13)-clip_1"(?:(?!<\/svg>)[\s\S])*?<\/svg>/g,
+    HALAL_JUICE_ICON
+  );
+  out = out.replace(
+    /<svg\b[^>]*>(?:(?!<\/svg>)[\s\S])*?id="tp20-clip_1"(?:(?!<\/svg>)[\s\S])*?<\/svg>/g,
+    HALAL_PASTRY_BUBBLE_ICON
+  );
+
+  out = out.replace(
+    /src="[^"]*\/img\/illu\/cazuela\.svg"/g,
+    'src="/assets/img/illu/ayesha-dish.svg"'
+  );
+  out = out.replace(
+    /src="[^"]*\/img\/illu\/pinchos-2\.webp"/g,
+    'src="/assets/img/illu/ayesha-hero-fallback.svg"'
+  );
+  out = out.replace(
+    /src="[^"]*\/img\/illu\/pinchos-1\.webp"/g,
+    'src="/assets/img/illu/ayesha-build-fallback.svg"'
+  );
+  out = out.replace(
+    /src="[^"]*\/img\/mains\/biere-creme\.svg"/g,
+    'src="/assets/img/mains/spiced-chai-creme.svg"'
+  );
+  out = out.replace(
+    /src="[^"]*\/img\/mains\/vin-creme\.svg"/g,
+    'src="/assets/img/mains/iced-latte-creme.svg"'
   );
 
   // 15. Final safety sweep for any remaining legacy brand mentions & hex colors

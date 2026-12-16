@@ -262,31 +262,39 @@ export function watermelonSliceModel(mats) {
 	return base;
 }
 
-/** Assortiment d'ingrédients flottants (hero). */
+/** Hero floating bakery & patisserie orbit items around the 2-tier celebration cake. */
 export function floatingIngredients(mats) {
 	const items = [];
 	const add = (m, s = 1) => {
 		m.scale.multiplyScalar(s);
 		items.push(m);
 	};
-	// Warm farm-brown interactive eggs (crack on cake impact → Baker's Magic absorption)
+	// 3 interactive warm farm-brown eggs (crack on cake impact → Baker's Magic absorption)
 	add(F.farmEgg(mats, { size: 1.05, seed: 101, tone: 'warm' }));
 	add(F.farmEgg(mats, { size: 0.96, seed: 202, tone: 'deep' }));
 	add(F.farmEgg(mats, { size: 1.0, seed: 303, tone: 'speckled' }));
-	add(F.cornichon(mats, 51));
-	add(F.cornichon(mats, 52), 0.8);
-	add(F.redOnion(mats, Math.PI * 1.35, 0.32, { layers: 2, seed: 4 }));
-	add(F.redOnion(mats, Math.PI * 2, 0.24, { seed: 6 }));
+
+	// Glazed donuts (vanilla bean with sprinkles + rich dark chocolate)
+	add(F.glazedDonut(mats, { flavor: 'vanilla', R: 0.25, tube: 0.105, seed: 51 }), 1.15);
+	add(F.glazedDonut(mats, { flavor: 'chocolate', R: 0.23, tube: 0.098, seed: 52 }), 1.08);
+
+	// Artisanal biscuits (golden chocolate-chip cookie + scalloped butter shortbread)
+	add(F.bakeryBiscuit(mats, { style: 'chocchip', radius: 0.28, seed: 61 }), 1.15);
+	add(F.bakeryBiscuit(mats, { style: 'shortbread', radius: 0.26, seed: 62 }), 1.1);
+
+	// French macarons (blush rose matching the cake + Ayesha warm amber)
+	add(F.macaron(mats, { tone: 'rose', radius: 0.23, seed: 71 }), 1.15);
+	add(F.macaron(mats, { tone: 'amber', radius: 0.21, seed: 72 }), 1.08);
+
+	// Fresh fruit accents (glossy strawberries, watermelon wedges & bright lemon slices)
+	add(F.strawberry(mats, { size: 1.12, seed: 81 }));
+	add(F.strawberry(mats, { size: 0.96, seed: 82 }));
 	add(watermelonSliceModel(mats), 1.35);
 	add(watermelonSliceModel(mats), 1.05);
 	add(F.lemonSlice(mats, 0.3));
 	add(F.lemonSlice(mats, 0.24));
-	add(F.cheeseWedge(mats, 0.4, 1), 1.4);
-	add(F.cheeseWedge(mats, 0.34, 2), 1.4);
-	add(F.chorizoSlice(mats, 0.21, 5), 1.6);
-	add(F.chorizoSlice(mats, 0.18, 9), 1.6);
-	add(F.olive(mats, { seed: 2 }), 1.1);
-	add(F.olive(mats, { green: true, seed: 3 }), 1.1);
+	add(F.cheeseWedge(mats, 0.4, 1), 1.35);
+	add(F.cheeseWedge(mats, 0.34, 2), 1.35);
 	return items;
 }
 

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 420" width="260" height="420" role="img" aria-label="Steaming spiced masala chai">
+  <title>Spiced Masala Chai</title>
+  <!-- Steam curls -->
+  <g fill="none" stroke="#E8A328" stroke-width="7" stroke-linecap="round">
+    <path d="M 88 128 C 72 104, 104 86, 88 60"/>
+    <path d="M 126 118 C 110 92, 142 74, 126 44"/>
+    <path d="M 164 128 C 148 104, 180 86, 164 60"/>
+  </g>
+  <!-- Handle -->
+  <path d="M 192 200 C 236 200, 236 292, 192 292" fill="none" stroke="#FAF6E8" stroke-width="14" stroke-linecap="round"/>
+  <!-- Cup body -->
+  <path d="M 54 166 L 194 166 L 182 326 Q 178 346, 156 346 L 92 346 Q 70 346, 66 326 Z" fill="none" stroke="#FAF6E8" stroke-width="12" stroke-linejoin="round"/>
+  <ellipse cx="124" cy="166" rx="70" ry="16" fill="#E8A328" fill-opacity="0.28" stroke="#FAF6E8" stroke-width="9"/>
+  <!-- Spice star emblem on cup -->
+  <path d="M 124.0 234.0 L 130.2 249.8 L 146.0 256.0 L 130.2 262.2 L 124.0 278.0 L 117.8 262.2 L 102.0 256.0 L 117.8 249.8 Z" fill="#E8A328"/>
+  <!-- Saucer -->
+  <path d="M 32 356 Q 124 384, 216 356" fill="none" stroke="#FAF6E8" stroke-width="12" stroke-linecap="round"/>
+</svg>

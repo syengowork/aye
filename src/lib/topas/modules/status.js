@@ -1,17 +1,44 @@
 /**
- * Statut d'ouverture en direct (fuseau Europe/Zurich), compte à rebours
- * jusqu'au lancement et mise en évidence du jour dans les horaires.
+ * Live opening status (Africa/Nairobi — EAT), optional launch countdown,
+ * and active-day highlight inside the Opening Hours section.
  */
-const DAYS = ['', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM', 'DIM'];
-const DAYS_LONG = ['', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
-const h = (s) => s.replace(':', 'H');
-const toMin = (s) => {
-	const [a, b] = s.split(':').map(Number);
-	return a * 60 + b;
+const DAYS_SHORT = ['', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+const DAYS_LONG = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+// Canonical Ayesha Kitchen hours (ISO weekdays: 1 = Mon ... 7 = Sun; Closed Mon)
+const AYESHA_TZ = 'Africa/Nairobi';
+const AYESHA_HOURS = {
+	2: ['09:00', '20:00'],
+	3: ['09:00', '20:00'],
+	4: ['09:00', '20:00'],
+	5: ['09:00', '20:00'],
+	6: ['10:00', '21:00'],
+	7: ['10:00', '21:00'],
 };
 
-/** Jour ISO (1-7) et minutes écoulées, heure suisse. */
-function zurichNow(tz) {
+const toMin = (s) => {
+	const [hh, mm] = s.split(':').map(Number);
+	return hh * 60 + mm;
+};
+
+/** Detects if config still passes the legacy Topas Swiss schedule (Wed–Fri 18:30/17:00). */
+function resolveSchedule(data = {}) {
+	const rawTz = data.tz;
+	const tz = !rawTz || rawTz === 'Europe/Zurich' ? AYESHA_TZ : rawTz;
+
+	const rawHours = data.hours;
+	const isLegacySwiss =
+		!rawHours ||
+		(Object.keys(rawHours).length === 3 &&
+			rawHours[3]?.[0] === '18:30' &&
+			rawHours[5]?.[0] === '17:00');
+
+	const hours = isLegacySwiss ? AYESHA_HOURS : rawHours;
+	return { tz, hours };
+}
+
+/** ISO weekday (1 = Mon .. 7 = Sun) and minutes since midnight in target timezone. */
+function localNow(tz) {
 	const parts = new Intl.DateTimeFormat('en-GB', {
 		timeZone: tz,
 		weekday: 'short',
@@ -20,47 +47,80 @@ function zurichNow(tz) {
 		hourCycle: 'h23',
 	}).formatToParts(new Date());
 	const get = (t) => parts.find((p) => p.type === t)?.value;
-	const day = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 }[get('weekday')];
+	const day = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 }[get('weekday')] || 1;
 	return { day, min: Number(get('hour')) * 60 + Number(get('minute')) };
 }
 
 function compute(data) {
-	const hours = data.hours || {};
-	const { day, min } = zurichNow(data.tz || 'Europe/Zurich');
+	const { tz, hours } = resolveSchedule(data);
+	const { day, min } = localNow(tz);
 	const launch = data.launch ? Date.parse(data.launch) : 0;
 	const before = launch && Date.now() < launch;
 
 	if (before) {
-		const parts = new Intl.DateTimeFormat('fr-CH', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: data.tz }).formatToParts(new Date(launch));
+		const parts = new Intl.DateTimeFormat('en-GB', {
+			day: '2-digit',
+			month: 'short',
+			hour: '2-digit',
+			minute: '2-digit',
+			hourCycle: 'h23',
+			timeZone: tz,
+		}).formatToParts(new Date(launch));
 		const get = (t) => parts.find((p) => p.type === t)?.value;
-		const date = `${get('day')}.${get('month')}`;
-		const time = `${get('hour')}H${get('minute')}`;
-		const narrow = innerWidth < 520;
-		return { open: false, today: day, text: narrow ? `¡Abrimos! ${date}` : `¡Abrimos! le ${date} dès ${time}`, k: '', sub: '' };
+		const date = `${get('day')} ${get('month')}`;
+		const time = `${get('hour')}:${get('minute')}`;
+		const narrow = typeof window !== 'undefined' && window.innerWidth < 520;
+		return {
+			open: false,
+			today: day,
+			text: narrow ? `Opening ${date}` : `Opening ${date} at ${time}`,
+			k: 'Coming Soon!',
+			sub: `${date} at ${time}`,
+		};
 	}
 
-	// Après le lancement : statut permanent, calculé d'après les horaires.
 	const today = hours[day];
 	if (today) {
-		const [o, c] = today;
-		if (min >= toMin(o) && min < toMin(c)) {
-			return { open: true, today: day, text: `¡Abierto! jusqu’à ${h(c)}`, k: '¡Abierto!', sub: `jusqu’à ${h(c)} ce soir` };
+		const [openAt, closeAt] = today;
+		if (min >= toMin(openAt) && min < toMin(closeAt)) {
+			return {
+				open: true,
+				today: day,
+				text: `Open now · Until ${closeAt}`,
+				k: 'Open Now!',
+				sub: `Fresh from the oven until ${closeAt}`,
+			};
 		}
-		if (min < toMin(o)) {
-			return { open: false, today: day, text: `Ce soir dès ${h(o)}`, k: '¡Hoy!', sub: `ce soir dès ${h(o)}` };
+		if (min < toMin(openAt)) {
+			return {
+				open: false,
+				today: day,
+				text: `Today from ${openAt}`,
+				k: 'Opening Today!',
+				sub: `Kitchen opens at ${openAt}`,
+			};
 		}
 	}
+
 	for (let i = 1; i <= 7; i++) {
-		const d = ((day - 1 + i) % 7) + 1;
-		if (hours[d]) {
-			const label = i === 1 ? 'Demain' : DAYS_LONG[d].charAt(0).toUpperCase() + DAYS_LONG[d].slice(1);
-			return { open: false, today: day, text: `${i === 1 ? 'Demain' : DAYS[d]} dès ${h(hours[d][0])}`, k: '¡Hasta pronto!', sub: `${label} dès ${h(hours[d][0])}` };
+		const nextDay = ((day - 1 + i) % 7) + 1;
+		if (hours[nextDay]) {
+			const openAt = hours[nextDay][0];
+			const isTomorrow = i === 1;
+			return {
+				open: false,
+				today: day,
+				text: `${isTomorrow ? 'Tomorrow' : DAYS_SHORT[nextDay]} from ${openAt}`,
+				k: 'See you soon!',
+				sub: `${isTomorrow ? 'Tomorrow' : DAYS_LONG[nextDay]} from ${openAt}`,
+			};
 		}
 	}
-	return { open: false, today: day, text: '', k: '', sub: '' };
+
+	return { open: false, today: day, text: 'Open Tue – Sun', k: 'Ayesha!', sub: 'Handmade with love' };
 }
 
-export function initStatus(data) {
+export function initStatus(data = {}) {
 	const statusText = document.querySelector('[data-status-text]');
 	const counters = [...document.querySelectorAll('[data-countdown]')];
 	const launch = data.launch ? Date.parse(data.launch) : 0;
@@ -73,8 +133,15 @@ export function initStatus(data) {
 		const s = compute(data);
 		setText(statusText, s.text);
 		document.documentElement.classList.toggle('is-open', s.open);
+
 		document.querySelectorAll('[data-hours-row]').forEach((row) => {
-			const days = row.dataset.days.split(',').map(Number);
+			// Normalize 0 -> 7 so both data-days="6,0" and data-days="6,7" highlight Sunday accurately
+			const days = (row.dataset.days || '')
+				.split(',')
+				.map((n) => {
+					const num = Number(n.trim());
+					return num === 0 ? 7 : num;
+				});
 			row.classList.toggle('is-today', days.includes(s.today));
 		});
 
@@ -88,7 +155,6 @@ export function initStatus(data) {
 				setText(cd.querySelector('[data-cd="s"]'), pad(sec % 60));
 				continue;
 			}
-			// Compteur arrivé à zéro : il devient un statut permanent.
 			if (!cd.classList.contains('is-live')) {
 				cd.classList.add('is-live');
 				const label = cd.querySelector('[data-cd-label]');
@@ -96,10 +162,12 @@ export function initStatus(data) {
 				const open = cd.querySelector('.countdown__open');
 				if (open) open.hidden = false;
 			}
-			setText(cd.querySelector('[data-open-k]'), s.k || '¡Tòpas!');
+			setText(cd.querySelector('[data-open-k]'), s.k || 'Ayesha!');
 			setText(cd.querySelector('[data-open-text]'), s.sub || cd.dataset.summary || '');
 		}
 	};
+
 	render();
-	setInterval(render, 1000);
+	const timer = setInterval(render, 1000);
+	return () => clearInterval(timer);
 }

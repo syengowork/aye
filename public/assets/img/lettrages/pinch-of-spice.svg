@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 390" width="1100" height="390" role="img" aria-label="a pinch of spice, a whole lot of love">
+  <title>a pinch of spice, a whole lot of love</title>
+  <defs><style><![CDATA[
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Dancing+Script:wght@600;700&family=Montserrat:wght@600;700&display=swap');
+  ]]></style></defs>
+  <g transform="rotate(-3.2 550 195)">
+    <!-- Subtle warm amber paint-brush swash behind bottom line -->
+    <path d="M 190 326 Q 545 292, 915 316 Q 740 338, 220 342 Z" fill="#D38203" opacity="0.22"/>
+    <text x="540" y="148" text-anchor="middle" font-family="'Dancing Script', 'Z003', 'Brush Script MT', cursive" fill="#3E1803" font-size="136" font-weight="700" letter-spacing="-1">a pinch of spice,</text>
+    <text x="562" y="294" text-anchor="middle" font-family="'Dancing Script', 'Z003', 'Brush Script MT', cursive" fill="#7A380C" font-size="136" font-weight="700" letter-spacing="-1">a whole lot of <tspan fill="#D38203">love</tspan></text>
+    <!-- Crisp artisanal spice stars -->
+    <path d="M 955.0 68.0 L 960.0 81.0 L 973.0 86.0 L 960.0 91.0 L 955.0 104.0 L 950.0 91.0 L 937.0 86.0 L 950.0 81.0 Z" fill="#D38203"/>
+    <path d="M 992.0 110.5 L 994.7 117.3 L 1001.5 120.0 L 994.7 122.7 L 992.0 129.5 L 989.3 122.7 L 982.5 120.0 L 989.3 117.3 Z" fill="#E8A328"/>
+    <path d="M 128.0 252.0 L 131.6 261.4 L 141.0 265.0 L 131.6 268.6 L 128.0 278.0 L 124.4 268.6 L 115.0 265.0 L 124.4 261.4 Z" fill="#D38203"/>
+  </g>
+</svg>

@@ -745,33 +745,40 @@ export function build(kit, state) {
 }
 
 /* ===========================================================================
-   DRINKS — chope de bière (lourde) et verre de vin (léger + slosh liquide)
+   DRINKS — Cold-Pressed Mango-Passion Juice Bottle & Artisanal Coffee Tumbler
    ======================================================================== */
 export function drinks(kit, state) {
 	const { mats } = kit;
 	const scene = new THREE.Scene();
-	lights(scene, kit.env, { keyI: 2.4, rimI: 3 });
+	lights(scene, kit.env, {
+		key: '#FFE4BA',
+		keyI: 2.6,
+		rim: '#FFF1D4',
+		rimI: 3.1,
+		bounce: '#5C2A08',
+		envI: 0.65,
+	});
 	const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
 
-	const beer = F.beerMug(mats);
-	const wine = F.wineGlass(mats);
-	const bg = new THREE.Group();
-	const wg = new THREE.Group();
-	bg.add(beer.group);
-	wg.add(wine.group);
-	beer.group.position.y = -0.9;
-	wine.group.position.y = -0.9;
-	scene.add(bg, wg);
+	const juice = F.juiceBottle(mats);
+	const tumbler = F.coffeeTumbler(mats);
+	const jg = new THREE.Group();
+	const tg = new THREE.Group();
+	jg.add(juice.group);
+	tg.add(tumbler.group);
+	juice.group.position.y = -0.9;
+	tumbler.group.position.y = -0.9;
+	scene.add(jg, tg);
 
 	const burst = F.sparks(mats, 9);
 	scene.add(burst);
 
-	// Ressorts physiques 2-corps (chope lourde vs verre à vin léger + oscillation du vin).
-	const beerRecoil = { x: 0, v: 0 };
-	const wineRecoil = { x: 0, v: 0 };
+	// 2-body clink recoil springs + live juice slosh & steam puff excitation
+	const juiceRecoil = { x: 0, v: 0 };
+	const tumblerRecoil = { x: 0, v: 0 };
 	const sloshX = { x: 0, v: 0 };
 	const sloshZ = { x: 0, v: 0 };
-	let foamExcite = 0;
+	let clinkExcite = 0;
 
 	let clinkAt = -10;
 	let wasTouching = false;
@@ -796,45 +803,47 @@ export function drinks(kit, state) {
 				initialized = true;
 			} else {
 				const approachVel = dt > 0 ? clamp((a - prevA) / dt, -8, 8) : 0;
-				// Léger mouvement du liquide pendant le défilement
-				sloshX.v -= approachVel * 0.45 * dt;
+				sloshX.v -= approachVel * 0.48 * dt;
 
 				if (touching && !wasTouching) {
 					clinkAt = t;
-					// Impulsion inversement proportionnelle à la masse (le verre à vin recule plus).
-					beerRecoil.v -= 1.35;
-					wineRecoil.v += 2.35;
-					sloshX.v -= 3.2;
-					sloshZ.v += 0.9;
-					foamExcite = 1.5;
+					// Glass juice bottle is slightly heavier than the café cup tumbler
+					juiceRecoil.v -= 1.45;
+					tumblerRecoil.v += 2.15;
+					sloshX.v -= 3.1;
+					sloshZ.v += 0.95;
+					clinkExcite = 1.5;
 				}
 			}
 			wasTouching = touching;
 			prevA = a;
 
-			springStep(beerRecoil, 0, 62, 7.2, dt, 6);
-			springStep(wineRecoil, 0, 74, 6.2, dt, 8);
+			springStep(juiceRecoil, 0, 62, 7.2, dt, 6);
+			springStep(tumblerRecoil, 0, 74, 6.4, dt, 8);
 			springStep(sloshX, 0, 38, 3.2, dt, 8);
 			springStep(sloshZ, 0, 34, 3.5, dt, 6);
-			foamExcite = damp(foamExcite, 0, 2.2, dt);
+			clinkExcite = damp(clinkExcite, 0, 2.2, dt);
 
 			const since = Math.max(0, t - clinkAt);
 
-			bg.position.set(lerp(-4.2, -0.66, a) + beerRecoil.x, Math.sin(t * 1.1) * 0.05, 0);
-			wg.position.set(lerp(4.2, 0.68, a) + wineRecoil.x, Math.sin(t * 1.1 + 1) * 0.05 + 0.02, 0.1);
-			bg.rotation.z = lerp(0.25, -0.2, a) - beerRecoil.x * 0.55 + Math.sin(t * 0.8) * 0.02;
-			wg.rotation.z = lerp(-0.25, 0.24, a) - wineRecoil.x * 0.68 + Math.sin(t * 0.8 + 2) * 0.02;
-			bg.rotation.y = 0.5 + Math.sin(t * 0.4) * 0.1;
-			wg.rotation.y = -0.3;
+			// Calibrated clink gap: bottle shoulder & tumbler rim kiss cleanly at (-0.06, 0.44)
+			jg.position.set(lerp(-4.2, -0.51, a) + juiceRecoil.x, Math.sin(t * 1.1) * 0.05, 0);
+			tg.position.set(lerp(4.2, 0.56, a) + tumblerRecoil.x, Math.sin(t * 1.1 + 1) * 0.05 + 0.02, 0.08);
+			jg.rotation.z = lerp(0.22, -0.17, a) - juiceRecoil.x * 0.55 + Math.sin(t * 0.8) * 0.02;
+			tg.rotation.z = lerp(-0.22, 0.18, a) - tumblerRecoil.x * 0.65 + Math.sin(t * 0.8 + 2) * 0.02;
+			// Slight inward yaw keeps both "AYESHA" front labels cleanly legible toward camera
+			jg.rotation.y = 0.24 + Math.sin(t * 0.45) * 0.09;
+			tg.rotation.y = -0.22 + Math.sin(t * 0.45 + 1.2) * 0.08;
 
-			beer.update(t, foamExcite);
-			wine.settle(sloshX.x, sloshZ.x);
+			juice.update(t, clinkExcite);
+			juice.settle(sloshX.x, sloshZ.x);
+			tumbler.update(t, clinkExcite);
 
-			burst.position.set(0.02, 1.0, 0.4);
-			burst.userData.play(clamp(since / 0.6), 0.9);
+			burst.position.set(-0.04, 0.52, 0.42);
+			burst.userData.play(clamp(since / 0.6), 0.85);
 
-			camera.position.set(0, 0.7, portrait ? 10 : 8.2);
-			camera.lookAt(0, 0.35, 0);
+			camera.position.set(0, 0.62, portrait ? 10.2 : 8.2);
+			camera.lookAt(0, 0.28, 0);
 			frame(camera, w, h);
 		},
 	};

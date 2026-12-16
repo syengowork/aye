@@ -1,10 +1,10 @@
 /* ==========================================================================
-   Tòpas by Topaze — monopage
-   Charte V2 (Piqo, oct. 2026) : rouge + crème dominants, accents ponctuels,
-   titres en capitales, interlettrage 0, logo jamais retapé.
+   Ayesha — Everything Spice & Pastry (base layout & motion layer)
+   Warm Amber + Espresso + Warm Cream tokens; themed overrides in
+   src/styles/ayesha-amber-theme.css
    ========================================================================== */
 
-/* ---------- Polices (auto-hébergées) ---------- */
+/* ---------- Self-hosted Fonts ---------- */
 @font-face {
 	font-family: "Archivo";
 	src: url("/assets/fonts/archivo-var-latin.woff2") format("woff2");
@@ -134,7 +134,7 @@ mark { background: none; color: inherit; }
 }
 .skip:focus { transform: none; }
 
-/* Titres : grotesque étendue, capitales, interlettrage 0 (charte) */
+/* Display headings: stretched grotesque, uppercase, 0 tracking */
 .t-title,
 .s-build__title, .s-gallery__title, .s-names__title, .s-hours__title,
 .s-visit__title, .s-def__word, .s-lost__title, .s-end__big {
@@ -157,21 +157,21 @@ mark { background: none; color: inherit; }
 	letter-spacing: 0;
 }
 
-/* Volets de révélation (transforms uniquement) */
+/* Reveal wipes (transforms only) */
 .wipe, .wipe__in { display: block; will-change: transform; }
 .wipe { overflow: hidden; }
 
-/* Éléments animés au scroll : calques GPU dédiés (pas de re-rastérisation par frame) */
+/* Scroll-animated GPU layers */
 .s-hero__title, .s-hero__motif, .stamp-card, [data-parallax], .card,
 .marquee--a, .s-hours__disc, .s-gallery__track {
 	will-change: transform;
 }
 
-/* Lignes / mots / caractères découpés par SplitText */
+/* SplitText lines / words / chars */
 .split-line { overflow: clip; padding-bottom: .06em; margin-bottom: -.06em; }
 .split-char, .split-word { display: inline-block; will-change: transform; }
 
-/* ---------- 3D : vues ---------- */
+/* ---------- 3D Views ---------- */
 .gl-view {
 	position: absolute;
 	inset: 0;
@@ -193,7 +193,7 @@ mark { background: none; color: inherit; }
 }
 .has-gl .gl-fallback { display: none; }
 
-/* ---------- Boutons ---------- */
+/* ---------- Buttons ---------- */
 .btn {
 	--bg: var(--creme);
 	--fg: var(--rouge);
@@ -233,10 +233,7 @@ mark { background: none; color: inherit; }
 }
 .btn__icon { width: 1.5em; height: 1.5em; flex: none; }
 
-/* ---------- Bord ondulé (fonds « bandeau » de la charte) ----------
-   La vague est une simple bande posée au-dessus de la section (masque sur
-   ~50 px seulement) : appliquer le masque à toute la section obligerait le
-   navigateur à recomposer une grande surface masquée à chaque frame (canvas 3D). */
+/* ---------- Scalloped Section Divider ---------- */
 .edge-wave { position: relative; }
 .edge-wave::before {
 	content: "";
@@ -258,7 +255,7 @@ mark { background: none; color: inherit; }
 }
 
 /* ==========================================================================
-   Intro
+   Intro Curtain
    ========================================================================== */
 .intro {
 	position: fixed;
@@ -271,12 +268,10 @@ mark { background: none; color: inherit; }
 .js .intro {
 	display: grid;
 	background: var(--rouge);
-	/* Filet de sécurité : si le JavaScript échoue, l'intro s'efface seule. */
 	animation: intro-safety .6s 9s forwards;
 }
 .js .intro.is-run { animation: none; }
 @keyframes intro-safety { to { opacity: 0; visibility: hidden; } }
-/* Lettres cachées jusqu'à leur chute (évite un flash du logo avant l'animation). */
 .js .intro__svg path { opacity: 0; }
 .intro__panels {
 	position: absolute;
@@ -292,8 +287,6 @@ mark { background: none; color: inherit; }
 }
 .intro__svg { width: 100%; height: auto; overflow: visible; }
 .intro__svg path { fill: var(--creme); }
-/* Phase 1 — préchargement : animations CSS uniquement (transform / opacity, composées
-   par le GPU), donc parfaitement fluides pendant que le JavaScript charge la 3D. */
 .intro__wait {
 	position: absolute;
 	inset: 0;
@@ -338,7 +331,7 @@ mark { background: none; color: inherit; }
 	background: var(--rouge);
 	color: var(--creme);
 	text-align: center;
-	box-shadow: 0 16px 40px -18px rgba(60, 10, 20, .6);
+	box-shadow: 0 16px 40px -18px rgba(35, 14, 3, .55);
 	opacity: 0;
 	animation: msg-cycle calc(var(--n) * 1.8s) linear infinite;
 	animation-delay: calc(var(--i) * 1.8s);
@@ -356,7 +349,7 @@ mark { background: none; color: inherit; }
 	width: min(60vw, 320px);
 	height: 6px;
 	border-radius: 6px;
-	background: rgba(239, 239, 227, .3);
+	background: rgba(250, 246, 232, .28);
 	overflow: hidden;
 }
 .intro__bar i {
@@ -368,7 +361,6 @@ mark { background: none; color: inherit; }
 	transition: transform .9s cubic-bezier(.3, .7, .3, 1);
 	will-change: transform;
 }
-/* Phase 2 — tout est chargé : le logo tombe, puis « ¡Listo! ». */
 .intro__logo { opacity: 0; }
 .intro.is-ready .intro__logo { opacity: 1; }
 .intro__done {
@@ -400,7 +392,7 @@ mark { background: none; color: inherit; }
 }
 
 /* ==========================================================================
-   Curseur
+   Custom Cursor
    ========================================================================== */
 .cursor { display: none; }
 @media (pointer: fine) and (hover: hover) {
@@ -442,7 +434,7 @@ mark { background: none; color: inherit; }
 }
 
 /* ==========================================================================
-   Barre du haut
+   Topbar
    ========================================================================== */
 .topbar {
 	position: fixed;
@@ -481,7 +473,7 @@ mark { background: none; color: inherit; }
 	width: 10px; height: 10px;
 	border-radius: 50%;
 	background: var(--jaune);
-	box-shadow: 0 0 0 0 rgba(254, 185, 20, .7);
+	box-shadow: 0 0 0 0 rgba(232, 163, 40, .7);
 }
 .is-open .topbar__dot { background: #7BE07B; animation: pulse 1.8s infinite; }
 @keyframes pulse {
@@ -668,7 +660,7 @@ mark { background: none; color: inherit; }
 }
 
 /* ==========================================================================
-   02 — Bandeaux
+   02 — Marquee Ribbons
    ========================================================================== */
 .s-marquee {
 	position: relative;
@@ -712,7 +704,7 @@ mark { background: none; color: inherit; }
 .marquee__star { color: var(--orange-rouge); padding: 0 .2em; }
 
 /* ==========================================================================
-   03 — Définition
+   03 — Definition Stamp Card
    ========================================================================== */
 .s-def {
 	position: relative;
@@ -738,9 +730,8 @@ mark { background: none; color: inherit; }
 	inset: 0;
 	z-index: -1;
 	background: var(--creme);
-	box-shadow: 0 30px 80px -40px rgba(96, 21, 13, .45);
+	box-shadow: 0 30px 80px -40px rgba(35, 14, 3, .42);
 }
-/* Cadre « timbre » : bord perforé jaune */
 .stamp-card::before {
 	content: "";
 	position: absolute;
@@ -789,7 +780,7 @@ mark { background: none; color: inherit; }
 	z-index: 1;
 	border-radius: var(--radius);
 	overflow: hidden;
-	box-shadow: 0 30px 60px -30px rgba(96, 21, 13, .5);
+	box-shadow: 0 30px 60px -30px rgba(35, 14, 3, .45);
 }
 .s-def__photo img { width: 100%; height: 100%; object-fit: cover; }
 .s-def__photo--a { width: clamp(150px, 20vw, 330px); aspect-ratio: 4 / 5; left: 3vw; top: 9%; rotate: -7deg; }
@@ -801,7 +792,7 @@ mark { background: none; color: inherit; }
 }
 
 /* ==========================================================================
-   04 — Le pincho s'assemble (épinglé)
+   04 — Interactive 3D Build (Pinned)
    ========================================================================== */
 .s-build {
 	background: var(--bleu);
@@ -861,7 +852,8 @@ mark { background: none; color: inherit; }
 	opacity: 0;
 	visibility: hidden;
 }
-.s-build__result img, .s-build__twist img { width: 100%; }
+.s-build__result img, .s-build__result svg,
+.s-build__twist img, .s-build__twist svg { width: 100%; height: auto; }
 .s-build__twist { top: calc(var(--topbar-h) + 16px); bottom: auto; }
 .s-build__twist-k { color: var(--jaune); }
 .s-build__progress {
@@ -872,7 +864,7 @@ mark { background: none; color: inherit; }
 	bottom: var(--gutter);
 	height: 4px;
 	border-radius: 4px;
-	background: rgba(239, 239, 227, .25);
+	background: rgba(250, 246, 232, .25);
 	overflow: hidden;
 }
 .s-build__progress span {
@@ -892,7 +884,7 @@ mark { background: none; color: inherit; }
 }
 
 /* ==========================================================================
-   05 — Galerie horizontale (épinglée)
+   05 — Horizontal Gallery (Pinned)
    ========================================================================== */
 .s-gallery {
 	background: var(--creme-fond);
@@ -950,7 +942,7 @@ mark { background: none; color: inherit; }
 	border-radius: var(--radius);
 	overflow: hidden;
 	background: var(--rouge);
-	box-shadow: 0 40px 70px -40px rgba(96, 21, 13, .6);
+	box-shadow: 0 40px 70px -40px rgba(35, 14, 3, .52);
 }
 .card__media img {
 	position: absolute;
@@ -965,7 +957,7 @@ mark { background: none; color: inherit; }
 	content: "";
 	position: absolute;
 	inset: 50% 0 0;
-	background: linear-gradient(transparent, rgba(40, 6, 10, .55));
+	background: linear-gradient(transparent, rgba(35, 14, 3, .56));
 	pointer-events: none;
 }
 .card__title {
@@ -975,7 +967,8 @@ mark { background: none; color: inherit; }
 	right: 10%;
 	bottom: 6%;
 }
-.card__title img { width: 100%; filter: drop-shadow(0 4px 18px rgba(40, 6, 10, .35)); }
+.card__title img,
+.card__title svg { width: 100%; height: auto; filter: drop-shadow(0 4px 18px rgba(35, 14, 3, .42)); }
 .card__num {
 	position: absolute;
 	top: -.6em;
@@ -999,7 +992,7 @@ mark { background: none; color: inherit; }
 .no-js .s-gallery__pin, .reduced .s-gallery__pin { height: auto; overflow-x: auto; }
 
 /* ==========================================================================
-   06 — Mur des noms
+   06 — Menu Names Wall
    ========================================================================== */
 .s-names {
 	position: relative;
@@ -1015,9 +1008,12 @@ mark { background: none; color: inherit; }
 .names-row { overflow: hidden; }
 .names-row__track { display: flex; width: max-content; gap: clamp(30px, 4vw, 80px); will-change: transform; }
 .names-row__item { flex: none; height: clamp(54px, 8vw, 140px); }
-.names-row__item img { height: 100%; width: auto; max-width: none; }
-.names-row:nth-child(2) .names-row__item:nth-child(odd) img { opacity: .55; }
-.names-row:nth-child(1) .names-row__item:nth-child(even) img { opacity: .55; }
+.names-row__item img,
+.names-row__item svg { height: 100%; width: auto; max-width: none; }
+.names-row:nth-child(2) .names-row__item:nth-child(odd) img,
+.names-row:nth-child(2) .names-row__item:nth-child(odd) svg { opacity: .55; }
+.names-row:nth-child(1) .names-row__item:nth-child(even) img,
+.names-row:nth-child(1) .names-row__item:nth-child(even) svg { opacity: .55; }
 .s-names__cta {
 	margin-top: clamp(50px, 7vw, 110px);
 	padding: 0 var(--gutter);
@@ -1037,7 +1033,7 @@ mark { background: none; color: inherit; }
 }
 
 /* ==========================================================================
-   07 — Amigos
+   07 — Community / Story
    ========================================================================== */
 .s-amigos {
 	position: relative;
@@ -1055,7 +1051,8 @@ mark { background: none; color: inherit; }
 }
 .s-amigos__k { color: var(--orange-rouge); }
 .s-amigos__title { width: min(92vw, 900px); }
-.s-amigos__title img { width: 100%; }
+.s-amigos__title img,
+.s-amigos__title svg { width: 100%; height: auto; }
 
 .duo { padding: 0 var(--gutter); display: grid; justify-items: center; gap: 14px; }
 .duo__frame {
@@ -1110,7 +1107,7 @@ mark { background: none; color: inherit; }
 	width: clamp(220px, 34vw, 520px);
 	padding: 12px 12px 54px;
 	background: #fff;
-	box-shadow: 0 30px 60px -30px rgba(96, 21, 13, .5);
+	box-shadow: 0 30px 60px -30px rgba(35, 14, 3, .45);
 }
 .pola img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
 .pola figcaption {
@@ -1156,7 +1153,7 @@ mark { background: none; color: inherit; }
 }
 
 /* ==========================================================================
-   08 — Horaires
+   08 — Opening Hours
    ========================================================================== */
 .s-hours {
 	position: relative;
@@ -1230,7 +1227,7 @@ mark { background: none; color: inherit; }
 }
 
 /* ==========================================================================
-   09 — Nous trouver
+   09 — Visit & Map
    ========================================================================== */
 .s-visit {
 	position: relative;
@@ -1255,9 +1252,9 @@ mark { background: none; color: inherit; }
 	font-stretch: 125%;
 	text-transform: uppercase;
 	color: transparent;
-	-webkit-text-stroke: 2px rgba(239, 239, 227, .22);
+	-webkit-text-stroke: 2px rgba(250, 246, 232, .22);
 }
-.s-visit__marquee-track em { font-style: normal; -webkit-text-stroke-color: rgba(254, 185, 20, .45); }
+.s-visit__marquee-track em { font-style: normal; -webkit-text-stroke-color: rgba(62, 24, 3, .32); }
 
 .s-visit__grid {
 	position: relative;
@@ -1322,7 +1319,7 @@ mark { background: none; color: inherit; }
 @keyframes float { 50% { transform: translateY(-9px); } }
 @keyframes wiggle { 25% { transform: rotate(-14deg) scale(1.12); } 50% { transform: rotate(10deg) scale(1.12); } 75% { transform: rotate(-6deg) scale(1.06); } }
 
-/* Carte de Vicques : satellite (swisstopo) puis plan dessiné au trait (OpenStreetMap) */
+/* Neighborhood map: satellite overview dissolving into OpenStreetMap vector blueprint */
 .s-visit__mapwrap { position: relative; perspective: 1400px; }
 .vmap {
 	position: relative;
@@ -1335,13 +1332,13 @@ mark { background: none; color: inherit; }
 	aspect-ratio: 1600 / 1120;
 	border-radius: 30px;
 	overflow: hidden;
-	background: #1d5f61;
-	box-shadow: 0 50px 90px -40px rgba(10, 40, 42, .75), 0 0 0 8px rgba(239, 239, 227, .18);
+	background: #3E1803;
+	box-shadow: 0 50px 90px -40px rgba(35, 14, 3, .62), 0 0 0 8px rgba(250, 246, 232, .22);
 }
 .vmap__sat, .vmap__tint, .vmap__lines { position: absolute; inset: 0; width: 100%; height: 100%; }
 .vmap__sat { object-fit: cover; transition: transform 3.2s cubic-bezier(.2, .8, .2, 1); transform: scale(1.06); will-change: transform; }
 .vmap__tint {
-	background: #FBFAF4;
+	background: #FAF6E8;
 	opacity: 0;
 	transition: opacity 1.3s ease .15s;
 	will-change: opacity;
@@ -1374,7 +1371,7 @@ mark { background: none; color: inherit; }
 	background: var(--jaune);
 }
 .vmap__poi.is-on { transform: translate(-50%, -50%) scale(1); }
-/* Étiquettes voisines de l'épingle : décalées pour rester lisibles. */
+/* Offset nearby fallback POI badges for legibility */
 .vmap__poi--ecole-primaire { translate: 22% -120%; }
 .vmap__poi--eglise { translate: 40% 90%; }
 .vmap__bar { width: 0; height: 0; z-index: 2; }
@@ -1442,7 +1439,7 @@ mark { background: none; color: inherit; }
 .vmap__credit {
 	margin-top: 10px;
 	font: 600 11px/1.3 var(--f-text);
-	color: rgba(239, 239, 227, .75);
+	color: rgba(250, 246, 232, .8);
 }
 .no-js .vmap__poi, .reduced .vmap__poi { transform: translate(-50%, -50%) scale(1); }
 .no-js .vmap__pin, .reduced .vmap__pin { transform: none; opacity: 1; }
@@ -1458,7 +1455,7 @@ mark { background: none; color: inherit; }
 	background: var(--creme);
 	display: grid;
 	place-items: center;
-	box-shadow: 0 20px 40px -20px rgba(10, 40, 42, .7);
+	box-shadow: 0 20px 40px -20px rgba(35, 14, 3, .55);
 	transform: translateZ(60px);
 }
 .visit-ring {
@@ -1466,7 +1463,7 @@ mark { background: none; color: inherit; }
 	inset: -16%;
 	width: 132%;
 	height: 132%;
-	max-width: none; /* sinon la règle globale des SVG l'écrase en ovale */
+	max-width: none;
 	color: var(--creme);
 	animation: spin 28s linear infinite;
 }
@@ -1511,7 +1508,7 @@ mark { background: none; color: inherit; }
 }
 
 /* ==========================================================================
-   10 — Final
+   10 — Footer / Rain Finale
    ========================================================================== */
 .s-end {
 	position: relative;
@@ -1581,7 +1578,7 @@ mark { background: none; color: inherit; }
 	justify-content: space-between;
 	gap: 18px 30px;
 	padding-top: 22px;
-	border-top: 2px solid rgba(239, 239, 227, .35);
+	border-top: 2px solid rgba(250, 246, 232, .3);
 }
 .s-end__logo { width: clamp(110px, 10vw, 150px); height: auto; }
 .s-end__links { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 15px; }
@@ -1593,7 +1590,6 @@ mark { background: none; color: inherit; }
 	gap: 14px 34px;
 }
 
-/* Crédits Piqo / e-Medias : le chef-d'œuvre se dit en espagnol au survol. */
 .credit {
 	position: relative;
 	display: inline-flex;
@@ -1645,7 +1641,7 @@ mark { background: none; color: inherit; }
 	background: var(--creme);
 	color: var(--rouge);
 	font: 600 14px/1.3 var(--f-text);
-	box-shadow: 0 14px 30px -14px rgba(40, 6, 10, .6);
+	box-shadow: 0 14px 30px -14px rgba(35, 14, 3, .6);
 	opacity: 0;
 	transform: translateY(8px) scale(.92);
 	transform-origin: 0 100%;
@@ -1665,7 +1661,7 @@ mark { background: none; color: inherit; }
 .has-gl .s-end__hint { opacity: 1; }
 
 /* ==========================================================================
-   Page de repli
+   Fallback / 404 Page
    ========================================================================== */
 .s-lost {
 	min-height: 100vh;
@@ -1680,7 +1676,7 @@ mark { background: none; color: inherit; }
 .s-lost__title { font-size: clamp(44px, 8vw, 120px); }
 
 /* ==========================================================================
-   Sans JS / mouvement réduit
+   No-JS / Reduced Motion
    ========================================================================== */
 .no-js .intro, .reduced .intro { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
@@ -1693,24 +1689,24 @@ mark { background: none; color: inherit; }
 }
 
 /* ==========================================================================
-   Mobile — finitions
+   Mobile — Refinements
    ========================================================================== */
 @media (max-width: 760px) {
 	:root { --topbar-h: 68px; }
 	.topbar__logo { width: 76px; }
 
-	/* Hero : logo en haut, pincho dessous */
+	/* Hero */
 	.s-hero__title { top: 33%; width: 94vw; }
 	.s-hero__kicker { gap: 12px; font-size: 10px; }
 	.s-hero__tagline { font-size: clamp(20px, 6vw, 26px); max-width: 15ch; }
 	.countdown__clock b { font-size: 40px; }
 	.s-hero__stamp { width: 84px; bottom: 30%; }
 
-	/* Bandeaux */
+	/* Marquee */
 	.marquee--a { font-size: 13vw; }
 	.marquee--b { font-size: 7vw; }
 
-	/* Pincho qui s'assemble */
+	/* Build */
 	.s-build__title { font-size: 9.4vw; }
 	.s-build__steps { gap: 2px; }
 	.s-build__name { font-size: 26px; }
@@ -1718,17 +1714,17 @@ mark { background: none; color: inherit; }
 	.s-build__twist { top: calc(var(--topbar-h) + 46vw); bottom: auto; width: 56vw; }
 	.s-build__twist .s-build__twist-k { font-size: 10px; }
 
-	/* Galerie */
+	/* Gallery */
 	.s-gallery__track { padding: calc(var(--topbar-h) + 120px) var(--gutter) 30px 8vw; gap: 18px; }
 	.card { width: 66vw; }
 	.card--low { transform: translateY(3vh); }
 	.card--end { width: 60vw; }
 	.card__num { font-size: 34px; }
 
-	/* Noms */
+	/* Names */
 	.names-row__item { height: 15vw; }
 
-	/* Amigos : cadre plus haut pour remplir l'écran pendant l'épinglage */
+	/* Community */
 	.duo__frame { aspect-ratio: 4 / 5; }
 	.duo__illu-in img { width: 96%; height: 96%; }
 	.s-amigos__pola { height: 108vw; margin-top: 40px; }
@@ -1736,11 +1732,11 @@ mark { background: none; color: inherit; }
 	.s-amigos__illu { width: 86vw; }
 	.s-amigos__how { flex-direction: column; align-items: center; gap: 12px; }
 
-	/* Horaires */
+	/* Hours */
 	.hours__row { font-size: 13vw; }
 	.s-hours__sign { width: 78vw; }
 
-	/* Nous trouver */
+	/* Visit & Map */
 	.s-visit { padding-top: calc(80px + 2 * var(--wave)); padding-bottom: 90px; }
 	.s-visit__title { font-size: 13vw; }
 	.s-visit__address { font-size: 8vw; }
@@ -1753,15 +1749,14 @@ mark { background: none; color: inherit; }
 	.s-visit__pictos li { font-size: 9px; max-width: 72px; }
 	.vmap__frame { border-radius: 20px; }
 	.vmap__poi { font-size: 9.5px; padding: 4px 8px 4px 18px; }
-	.vmap__poi--volg, .vmap__poi--eglise { display: none; }
-	.s-hero__stamp { bottom: 40%; }
+	.vmap__poi--volg, .vmap__poi--eglise, .vmap__poi--5, .vmap__poi--6 { display: none; }
 	.vmap__poi::before { left: 6px; width: 7px; height: 7px; margin-top: -3.5px; }
 	.vmap__aqui { font-size: 14px; padding: 6px 10px; bottom: 36px; }
 	.vmap__pin { transform-origin: 50% 100%; scale: .8; }
 	.s-visit__illu { width: 96px; right: -2%; bottom: -12%; }
 	.s-visit__marquee-track { font-size: 30vw; }
 
-	/* Final */
+	/* Footer */
 	.s-end__bar { padding: 18px 20px; border-radius: 22px; }
 	.s-end__bar-url { font-size: 8vw; }
 	.s-end__trad { font-size: 14px; margin-bottom: 8px; }
@@ -1771,10 +1766,9 @@ mark { background: none; color: inherit; }
 }
 
 /* ==========================================================================
-   Mobile — version allégée (hero, pincho, amigos, accès, final, pied de page)
+   Mobile — Streamlined Layout
    ========================================================================== */
 @media (max-width: 760px) {
-	/* Hero : compte à rebours seul, centré en bas ; après l'ouverture, l'accroche le remplace. */
 	.s-hero__foot { align-items: center; text-align: center; }
 	.s-hero__tagline { display: none; }
 	.countdown--hero { justify-items: center; text-align: center; }
@@ -1783,7 +1777,6 @@ mark { background: none; color: inherit; }
 	.s-hero:has(.countdown--hero.is-live) .countdown--hero { display: none; }
 	.s-hero:has(.countdown--hero.is-live) .s-hero__tagline { display: block; margin-inline: auto; text-align: center; }
 
-	/* Pincho : titre centré au-dessus de l'ardoise / de la cocotte. */
 	.s-build__result, .s-build__twist {
 		left: 0;
 		right: 0;
@@ -1796,29 +1789,24 @@ mark { background: none; color: inherit; }
 	}
 	.s-build__twist { gap: 8px; }
 
-	/* Amigos : même respiration au-dessus et au-dessous de la polaroïd. */
 	.s-amigos__pola { margin-top: 44px; height: auto; display: grid; gap: 44px; }
 	.s-amigos__pola .pola { position: relative; left: auto; top: auto; justify-self: start; }
 	.s-amigos__pola .s-amigos__illu { position: relative; right: auto; top: auto; bottom: auto; justify-self: end; }
 	.s-amigos__how { margin-top: 44px; }
 
-	/* Horaires : section plus haute, bière et vin sous le texte (plus de chevauchement). */
 	.s-hours { padding-bottom: calc(104vw + 20px); }
 	.s-hours__view { top: auto; bottom: 0; height: 104vw; }
 	.s-hours__disc { bottom: -24vw; }
 
-	/* Nous trouver : l'essentiel (adresse, actions, plan). */
 	.s-visit__live, .s-visit__pictos, .s-visit__illu { display: none; }
-	.vmap__poi--college, .vmap__poi--observatoire { display: none; }
+	.vmap__poi--college, .vmap__poi--observatoire, .vmap__poi--4 { display: none; }
 
-	/* Final : ¡VAAAAMOS! juste sous le lien, les pinchos tombent autour et s'empilent en bas. */
 	.s-end { grid-template-rows: auto auto auto minmax(62vw, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
 	.s-end__trad { grid-row: 2; align-self: start; margin: 34px 0 8px; }
 	.s-end__big { grid-row: 3; }
 	.s-end__meta { grid-row: 5; }
 	.gl-front { z-index: 3; pointer-events: none; }
 
-	/* Pied de page : centré, aéré. */
 	.s-end__meta {
 		flex-direction: column;
 		align-items: center;
@@ -1831,7 +1819,7 @@ mark { background: none; color: inherit; }
 	.s-end__links { justify-content: center; gap: 10px; font-size: 13px; }
 	.s-end__links a {
 		padding: 9px 16px;
-		border: 1.5px solid rgba(239, 239, 227, .4);
+		border: 1.5px solid rgba(250, 246, 232, .38);
 		border-radius: 999px;
 	}
 	.s-end__links span { flex-basis: 100%; font-size: 12px; opacity: .7; }

@@ -562,7 +562,7 @@ header.topbar > .topbar__link:focus-visible {
 }
 
 /* ==========================================================================
-   08 — Hours (Cinnamon → Espresso, Seamless Scalloped Wave)
+   08 — Opening Hours (100% Halal Kitchen · Cinnamon → Espresso + Warm Halo)
    ========================================================================== */
 .s-hours {
   background: linear-gradient(180deg, var(--esp-cinnamon) 0%, var(--esp-espresso) 100%);
@@ -574,19 +574,50 @@ header.topbar > .topbar__link:focus-visible {
 }
 
 .s-hours__disc {
-  background: radial-gradient(circle, rgba(211, 130, 3, 0.42) 0%, rgba(211, 130, 3, 0) 70%);
+  background: radial-gradient(
+    circle,
+    rgba(232, 163, 40, 0.36) 0%,
+    rgba(211, 130, 3, 0.14) 46%,
+    rgba(211, 130, 3, 0) 72%
+  );
+}
+
+.s-hours__k {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--esp-honey);
+}
+
+.s-hours__halal {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(250, 246, 232, 0.12);
+  border: 1px solid rgba(232, 163, 40, 0.55);
+  color: var(--esp-cream);
+  font-size: 0.85em;
+  letter-spacing: 0.06em;
 }
 
 .s-hours__picto,
-.s-hours__k,
 .hours__time i,
 .s-hours__sign {
   color: var(--esp-honey);
 }
 
+.hours__row {
+  padding: 0.14em 0.38em 0.16em;
+  border: 1px solid rgba(250, 246, 232, 0.08);
+}
+
 .hours__row.is-today {
   background: var(--esp-amber);
+  border-color: rgba(250, 246, 232, 0.28);
   color: var(--esp-cream);
+  box-shadow: 0 22px 46px -22px rgba(20, 7, 1, 0.65);
 }
 
 .hours__row.is-today .hours__time i {
@@ -596,6 +627,7 @@ header.topbar > .topbar__link:focus-visible {
 .hours__today {
   background: var(--esp-cream);
   color: var(--esp-espresso);
+  box-shadow: 0 6px 16px -6px rgba(35, 14, 3, 0.55);
 }
 
 /* ==========================================================================
@@ -749,7 +781,158 @@ header.topbar > .topbar__link:focus-visible {
 /* ==========================================================================
    Mobile Adjustments (≤ 760px) — Zero Clipping & Balanced Hero Spacing
    ========================================================================== */
-@media (max-width: 760px) {
+/* ==========================================================================
+   Inline Ayesha Lettering & 16-Item Menu Title SVGs
+   ========================================================================== */
+.s-amigos__title svg,
+.s-def__sign svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.names-row__item svg {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  display: block;
+}
+
+.names-row:nth-child(2) .names-row__item:nth-child(odd) svg,
+.names-row:nth-child(1) .names-row__item:nth-child(even) svg {
+  opacity: 0.62;
+}
+
+.card__title svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 6px 18px rgba(35, 14, 3, 0.55));
+}
+
+/* On photo cards, switch the script eyebrow from dark espresso to glowing honey for legibility */
+.card__title svg text:first-of-type {
+  fill: var(--esp-honey);
+}
+
+/* ==========================================================================
+   Animated Ayesha Stand Mixer Icon (Intro, Hero Stamp, Marquee & Footer)
+   ========================================================================== */
+.ayesha-mixer-icon {
+  overflow: visible;
+}
+
+.ayesha-mixer__body {
+  transform-box: fill-box;
+  transform-origin: 50% 92%;
+}
+
+.ayesha-mixer__head {
+  transform-box: fill-box;
+  transform-origin: 78% 60%;
+  animation: mixer-hum 0.6s ease-in-out infinite;
+}
+
+.ayesha-mixer__whisk {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: mixer-orbit 0.55s ease-in-out infinite;
+}
+
+.ayesha-mixer__beater {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: mixer-whisk-spin 0.34s linear infinite;
+}
+
+.ayesha-mixer__sparks {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: mixer-sparkle 1.4s ease-in-out infinite;
+}
+
+/* Intro preloader: replaces hopping bounce with energetic mixing pulse */
+.intro__pincho {
+  animation: mixer-intro-groove 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.ayesha-mixer--intro .ayesha-mixer__beater {
+  animation-duration: 0.22s;
+}
+
+.ayesha-mixer--intro .ayesha-mixer__whisk {
+  animation-duration: 0.38s;
+}
+
+/* Hero rotating stamp centerpiece: crisp upright mixer whipping inside the spinning ring */
+.ayesha-mixer--stamp {
+  width: 50% !important;
+  height: 50% !important;
+}
+
+.ayesha-mixer--stamp .ayesha-mixer__body {
+  animation: mixer-gentle-rock 2.8s ease-in-out infinite;
+}
+
+/* Marquee separator icon: balanced tilt + steady mix */
+.ayesha-mixer--marquee {
+  transform: scale(1.06);
+}
+
+.ayesha-mixer--marquee .ayesha-mixer__beater {
+  animation-duration: 0.42s;
+}
+
+/* Footer credit icon: steady hum at rest, turbo-whip on hover */
+.ayesha-mixer--footer .ayesha-mixer__beater {
+  animation-duration: 0.52s;
+}
+
+.credit:hover .ayesha-mixer--footer .ayesha-mixer__beater,
+.credit:focus-visible .ayesha-mixer--footer .ayesha-mixer__beater {
+  animation-duration: 0.16s;
+}
+
+.credit:hover .ayesha-mixer--footer .ayesha-mixer__whisk,
+.credit:focus-visible .ayesha-mixer--footer .ayesha-mixer__whisk {
+  animation-duration: 0.26s;
+}
+
+@keyframes mixer-whisk-spin {
+  0% { transform: scaleX(1); }
+  25% { transform: scaleX(0.28); }
+  50% { transform: scaleX(-1); }
+  75% { transform: scaleX(-0.28); }
+  100% { transform: scaleX(1); }
+}
+
+@keyframes mixer-orbit {
+  0%, 100% { transform: translateX(-2.2px) rotate(-6deg); }
+  50% { transform: translateX(2.2px) rotate(6deg); }
+}
+
+@keyframes mixer-hum {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-0.8px) rotate(-0.9deg); }
+}
+
+@keyframes mixer-intro-groove {
+  0%, 100% { transform: translateY(0) scale(1.04, 0.96) rotate(-2deg); }
+  50% { transform: translateY(-10px) scale(0.98, 1.03) rotate(2.5deg); }
+}
+
+@keyframes mixer-gentle-rock {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+@keyframes mixer-sparkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.86); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+   @media (max-width: 760px) {
   :root {
     --topbar-pad-top: 12px;
     --topbar-logo-size: 54px;

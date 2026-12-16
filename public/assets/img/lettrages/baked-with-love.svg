@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" width="900" height="320" role="img" aria-label="baked and spiced with love">
+  <title>baked &amp; spiced with love.</title>
+  <defs><style><![CDATA[
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Dancing+Script:wght@600;700&family=Montserrat:wght@600;700&display=swap');
+  ]]></style></defs>
+  <g transform="rotate(-4.5 450 160)">
+    <text x="445" y="138" text-anchor="middle" font-family="'Dancing Script', 'Z003', 'Brush Script MT', cursive" fill="#3E1803" font-size="112" font-weight="700">baked &amp; spiced</text>
+    <text x="480" y="246" text-anchor="middle" font-family="'Dancing Script', 'Z003', 'Brush Script MT', cursive" fill="#D38203" font-size="108" font-weight="700">with love.</text>
+    <path d="M 160 278 Q 450 250, 765 270" fill="none" stroke="#3E1803" stroke-width="6.5" stroke-linecap="round" opacity="0.72"/>
+    <path d="M 795.0 183.0 L 799.2 193.8 L 810.0 198.0 L 799.2 202.2 L 795.0 213.0 L 790.8 202.2 L 780.0 198.0 L 790.8 193.8 Z" fill="#D38203"/>
+    <path d="M 115.0 90.0 L 118.4 98.6 L 127.0 102.0 L 118.4 105.4 L 115.0 114.0 L 111.6 105.4 L 103.0 102.0 L 111.6 98.6 Z" fill="#E8A328"/>
+  </g>
+</svg>

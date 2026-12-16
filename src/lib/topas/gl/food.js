@@ -31,6 +31,8 @@ export async function createMaterials(data) {
 	flagBack.repeat.x = -1;
 	flagBack.needsUpdate = true;
 	const shadowTex = T.shadow();
+	const juiceLabelTex = T.juiceLabel();
+	const coffeeSleeveT = T.coffeeSleeve();
 	const models = await loadDishModels();
 
 	const phys = (o) => new THREE.MeshPhysicalMaterial(o);
@@ -302,6 +304,116 @@ export async function createMaterials(data) {
 			transparent: true,
 			opacity: 0.9,
 			depthWrite: false,
+		}),
+		// Halal Cold-Pressed Juice Bottle & Artisanal Coffee Tumbler Materials
+		juice: phys({
+			color: C('#F59A18'),
+			roughness: 0.08,
+			metalness: 0,
+			clearcoat: 1,
+			clearcoatRoughness: 0.05,
+			envMapIntensity: 0.8,
+			emissive: C('#B85000'),
+			emissiveIntensity: 0.42,
+		}),
+		juicePulp: new THREE.MeshBasicMaterial({
+			color: C('#FFE6A3'),
+			transparent: true,
+			opacity: 0.72,
+		}),
+		juiceCap: phys({
+			color: C('#3E1803'),
+			roughness: 0.34,
+			metalness: 0.25,
+			clearcoat: 0.65,
+			clearcoatRoughness: 0.22,
+		}),
+		juiceLabel: new THREE.MeshStandardMaterial({
+			map: juiceLabelTex,
+			roughness: 0.78,
+			metalness: 0,
+		}),
+		tumblerCup: phys({
+			color: C('#FAF6E8'),
+			roughness: 0.42,
+			metalness: 0,
+			clearcoat: 0.28,
+			clearcoatRoughness: 0.35,
+			sheen: 0.2,
+			sheenColor: C('#FFFDF7'),
+		}),
+		tumblerLid: phys({
+			color: C('#2B1104'),
+			roughness: 0.32,
+			metalness: 0.05,
+			clearcoat: 0.55,
+			clearcoatRoughness: 0.24,
+		}),
+		tumblerSleeve: new THREE.MeshStandardMaterial({
+			map: coffeeSleeveT.map,
+			bumpMap: coffeeSleeveT.bump,
+			bumpScale: 1.4,
+			roughness: 0.88,
+		}),
+		condensation: phys({
+			color: C('#FFFFFF'),
+			roughness: 0.04,
+			metalness: 0,
+			transparent: true,
+			opacity: 0.5,
+			clearcoat: 1,
+			clearcoatRoughness: 0.02,
+			depthWrite: false,
+		}),
+		// Hero Cake-Theme Patisserie Orbit Materials (Donuts, Biscuits, Macarons & Strawberries)
+		donutDough: phys({
+			color: C('#D99646'),
+			bumpMap: crumb.bump,
+			bumpScale: 1.1,
+			roughness: 0.76,
+			metalness: 0,
+			sheen: 0.18,
+			sheenColor: C('#F7D9A8'),
+		}),
+		vanillaGlaze: phys({
+			color: C('#FFF6E6'),
+			roughness: 0.14,
+			metalness: 0,
+			clearcoat: 1,
+			clearcoatRoughness: 0.06,
+			sheen: 0.25,
+			sheenColor: C('#FFFFFF'),
+		}),
+		chocoGlaze: phys({
+			color: C('#3B1A0A'),
+			roughness: 0.12,
+			metalness: 0.04,
+			clearcoat: 1,
+			clearcoatRoughness: 0.05,
+			sheen: 0.2,
+			sheenColor: C('#6B381B'),
+		}),
+		chocoChip: phys({
+			color: C('#2B1206'),
+			roughness: 0.28,
+			clearcoat: 0.7,
+			clearcoatRoughness: 0.18,
+		}),
+		sprinkleMat: phys({
+			color: C('#FFFFFF'),
+			roughness: 0.22,
+			clearcoat: 0.9,
+			clearcoatRoughness: 0.1,
+		}),
+		strawberryMat: phys({
+			color: C('#D61D2E'),
+			bumpMap: rindT.bump,
+			bumpScale: 1.5,
+			roughness: 0.2,
+			clearcoat: 1,
+			clearcoatRoughness: 0.08,
+			emissive: C('#4A050C'),
+			emissiveIntensity: 0.14,
 		}),
 		models,
 	};
@@ -1527,6 +1639,217 @@ export function wineGlass(mats) {
 		plane.constant = -plane.normal.dot(p);
 	};
 	return { group: g, settle };
+}
+
+/**
+ * Cold-Pressed Fresh Mango-Passion Juice Bottle (100% Halal):
+ * Clear glass apothecary bottle, sloshing pressed tropical juice via clipping plane,
+ * swirling citrus-pulp motes, chilled condensation beads, espresso-gold cap & Ayesha label.
+ */
+export function juiceBottle(mats) {
+	const g = new THREE.Group();
+
+	// Clear glass bottle silhouette (resting base y = 0, neck top y = 1.72)
+	const outerProf = [
+		[0, 0], [0.38, 0], [0.44, 0.03], [0.46, 0.12], [0.46, 1.04],
+		[0.44, 1.18], [0.35, 1.34], [0.23, 1.48], [0.20, 1.56],
+		[0.20, 1.70], [0.215, 1.72], [0.185, 1.72], [0.175, 1.56],
+		[0.21, 1.46], [0.33, 1.31], [0.415, 1.15], [0.425, 1.02],
+		[0.425, 0.16], [0.36, 0.12], [0, 0.115],
+	].map(([r, y]) => new THREE.Vector2(r, y));
+	const glass = mesh(new THREE.LatheGeometry(outerProf, 72), mats.glass, false);
+	glass.renderOrder = 4;
+
+	// Live sloshing pressed mango-passion juice inside the bottle
+	const liquidProf = [
+		[0, 0.125], [0.36, 0.135], [0.415, 0.17], [0.418, 1.04],
+		[0.398, 1.17], [0.315, 1.32], [0.21, 1.45], [0, 1.45],
+	].map(([r, y]) => new THREE.Vector2(r, y));
+	const liquidGeo = new THREE.LatheGeometry(liquidProf, 72);
+	const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+	const bodyMat = mats.juice.clone();
+	bodyMat.clippingPlanes = [plane];
+	const capSurfaceMat = new THREE.MeshBasicMaterial({
+		color: C('#FFB62E'),
+		side: THREE.BackSide,
+		clippingPlanes: [plane],
+	});
+	const liquid = mesh(liquidGeo, bodyMat, false);
+	const surfaceCap = mesh(liquidGeo, capSurfaceMat, false);
+	liquid.renderOrder = 1;
+	surfaceCap.renderOrder = 1;
+
+	// Wraparound Warm Cream "AYESHA · FRESH PRESSED" label (front facing +Z)
+	const labelGeo = new THREE.CylinderGeometry(0.464, 0.464, 0.56, 64, 1, true);
+	labelGeo.translate(0, 0.62, 0);
+	labelGeo.rotateY(Math.PI); // aligns u = 0.5 directly toward camera (+Z)
+	const label = mesh(labelGeo, mats.juiceLabel, false);
+	label.renderOrder = 3;
+
+	// Matte Espresso screw cap with subtle gold collar ring
+	const capGeo = new THREE.CylinderGeometry(0.225, 0.228, 0.19, 48);
+	capGeo.translate(0, 1.78, 0);
+	const cap = mesh(capGeo, mats.juiceCap, false);
+	const goldBandGeo = new THREE.CylinderGeometry(0.232, 0.232, 0.032, 48);
+	goldBandGeo.translate(0, 1.69, 0);
+	const goldBand = mesh(goldBandGeo, mats.amberSauce, false);
+
+	// Suspended natural fruit-pulp & golden sparkle motes swirling inside the juice
+	const N = 46;
+	const pulp = new THREE.InstancedMesh(new THREE.SphereGeometry(0.011, 6, 4), mats.juicePulp, N);
+	pulp.renderOrder = 2;
+	const r = rng(29);
+	const seeds = Array.from({ length: N }, () => [
+		r() * Math.PI * 2,
+		Math.sqrt(r()) * 0.34,
+		r(),
+		0.12 + r() * 0.26,
+	]);
+
+	// Subtle chilled condensation droplets on the upper glass shoulder
+	const dropCount = 26;
+	const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(0.013, 8, 6), mats.condensation, dropCount);
+	drops.renderOrder = 5;
+	const m4 = new THREE.Matrix4();
+	const q = new THREE.Quaternion();
+	const sc = new THREE.Vector3();
+	for (let i = 0; i < dropCount; i++) {
+		const a = r() * Math.PI * 2;
+		const y = 0.96 + r() * 0.42;
+		const rad = y < 1.06 ? 0.465 : lerp(0.465, 0.28, (y - 1.06) / 0.36);
+		const s = 0.65 + r() * 0.85;
+		sc.set(s, s * 1.25, s);
+		m4.compose(new THREE.Vector3(Math.cos(a) * rad, y, Math.sin(a) * rad), q, sc);
+		drops.setMatrixAt(i, m4);
+	}
+	drops.instanceMatrix.needsUpdate = true;
+
+	const LEVEL = 1.24;
+	const p = new THREE.Vector3();
+	const settle = (sloshX = 0, sloshZ = 0) => {
+		g.updateWorldMatrix(true, false);
+		p.set(0, LEVEL, 0).applyMatrix4(g.matrixWorld);
+		plane.normal
+			.set(
+				Math.max(-0.38, Math.min(0.38, sloshX)),
+				-1,
+				Math.max(-0.38, Math.min(0.38, sloshZ))
+			)
+			.normalize();
+		plane.constant = -plane.normal.dot(p);
+	};
+
+	const update = (t, excite = 0) => {
+		const boost = 1 + Math.min(2, Math.max(0, excite)) * 0.9;
+		const swirlAmp = 0.01 + Math.min(1.5, Math.max(0, excite)) * 0.02;
+		for (let i = 0; i < N; i++) {
+			const [a, d, o, sp] = seeds[i];
+			const y = 0.18 + ((o + t * sp * boost * 0.55) % 1) * 0.96;
+			const ang = a + t * (0.25 + excite * 0.6);
+			m4.makeTranslation(
+				Math.cos(ang) * d + Math.sin(t * 4 + o * 14) * swirlAmp,
+				y,
+				Math.sin(ang) * d + Math.cos(t * 3.5 + o * 14) * swirlAmp
+			);
+			pulp.setMatrixAt(i, m4);
+		}
+		pulp.instanceMatrix.needsUpdate = true;
+	};
+
+	update(0);
+	g.add(surfaceCap, liquid, pulp, label, glass, drops, cap, goldBand);
+	return { group: g, update, settle };
+}
+
+/**
+ * Artisanal Hot Coffee / Spiced Chai Café Tumbler (100% Halal):
+ * Tapered Warm Cream cup, ribbed kraft Ayesha heat-sleeve, matte Espresso dome sip-lid,
+ * and reactive rising steam wisps that swirl faster on clink.
+ */
+export function coffeeTumbler(mats) {
+	const g = new THREE.Group();
+
+	// Tapered café tumbler body (base y = 0, rim y = 1.52)
+	const cupProf = [
+		[0, 0], [0.31, 0], [0.33, 0.02], [0.48, 1.48], [0.505, 1.51],
+		[0.49, 1.535], [0.46, 1.51], [0.31, 0.06], [0, 0.06],
+	].map(([r, y]) => new THREE.Vector2(r, y));
+	const cup = mesh(new THREE.LatheGeometry(cupProf, 72), mats.tumblerCup, false);
+
+	// Corrugated kraft heat-sleeve centered on mid-body (front medallion facing +Z)
+	const sleeveGeo = new THREE.CylinderGeometry(0.452, 0.394, 0.58, 64, 1, true);
+	sleeveGeo.translate(0, 0.82, 0);
+	sleeveGeo.rotateY(Math.PI);
+	const sleeve = mesh(sleeveGeo, mats.tumblerSleeve, false);
+
+	// Matte Espresso snap-on dome sip-lid with raised drinking collar
+	const lidProf = [
+		[0.495, 1.48], [0.538, 1.485], [0.542, 1.565], [0.515, 1.585],
+		[0.485, 1.60], [0.47, 1.715], [0.435, 1.745], [0.38, 1.745],
+		[0.365, 1.70], [0, 1.70],
+	].map(([r, y]) => new THREE.Vector2(r, y));
+	const lid = mesh(new THREE.LatheGeometry(lidProf, 72), mats.tumblerLid, false);
+
+	// Raised drinking sip-spout & tiny air-vent dot on the lid rim
+	const spoutGeo = new RoundedBoxGeometry(0.16, 0.055, 0.085, 2, 0.018);
+	const spout = mesh(spoutGeo, mats.tumblerLid, false);
+	spout.position.set(0, 1.748, 0.39);
+	const sipSlot = mesh(
+		new THREE.BoxGeometry(0.08, 0.015, 0.024),
+		mats.pepper,
+		false
+	);
+	sipSlot.position.set(0, 1.775, 0.395);
+
+	// Rising hot chai/coffee steam wisps emerging from the sip spout
+	const steamGroup = new THREE.Group();
+	steamGroup.position.set(0, 1.78, 0.24);
+	const wisps = [];
+	for (let i = 0; i < 3; i++) {
+		const geo = new THREE.PlaneGeometry(0.14, 0.68, 3, 12);
+		geo.translate(0, 0.34, 0);
+		const basePos = geo.attributes.position.array.slice();
+		const mat = new THREE.MeshBasicMaterial({
+			color: 0xfaf6e8,
+			transparent: true,
+			opacity: 0,
+			depthWrite: false,
+			side: THREE.DoubleSide,
+		});
+		const wMesh = new THREE.Mesh(geo, mat);
+		const a = (i / 3) * Math.PI * 2 + 0.4;
+		wMesh.position.set(Math.cos(a) * 0.08, 0, Math.sin(a) * 0.08);
+		wMesh.rotation.y = a;
+		wMesh.renderOrder = 5;
+		steamGroup.add(wMesh);
+		wisps.push({ mesh: wMesh, geo, basePos, phase: i * 2.09, speed: 0.78 + i * 0.14 });
+	}
+
+	const update = (t, excite = 0) => {
+		const boost = 1 + Math.min(1.6, Math.max(0, excite)) * 0.65;
+		for (const w of wisps) {
+			const cycle = (t * 0.32 * w.speed * boost + w.phase / (Math.PI * 2)) % 1;
+			const fade = Math.sin(cycle * Math.PI);
+			w.mesh.material.opacity = (0.14 + excite * 0.06) * fade;
+			w.mesh.position.y = cycle * 0.38;
+
+			const pos = w.geo.attributes.position;
+			for (let k = 0; k < pos.count; k++) {
+				const bx = w.basePos[k * 3];
+				const by = w.basePos[k * 3 + 1];
+				const hNorm = by / 0.68;
+				const swayX = Math.sin(by * 6.0 - t * 2.6 * w.speed + w.phase) * 0.095 * hNorm * boost;
+				const swayZ = Math.cos(by * 5.0 - t * 2.1 * w.speed + w.phase) * 0.065 * hNorm * boost;
+				const taper = 1.0 - Math.abs(hNorm - 0.42) * 0.85;
+				pos.setXYZ(k, bx * Math.max(0.25, taper) + swayX, by, swayZ);
+			}
+			pos.needsUpdate = true;
+		}
+	};
+
+	update(0);
+	g.add(cup, sleeve, lid, spout, sipSlot, steamGroup);
+	return { group: g, update };
 }
 
 export function sparks(mats, count = 9) {
@@ -2871,4 +3194,321 @@ export function farmEgg(mats, { size = 1.0, seed = 101, tone = 'warm', config = 
 
 	root.userData.egg = controller;
 	return root;
+}
+
+/* ---------------------------------------------------------------------------
+   Hero Cake-Theme Patisserie Orbit Items (Donuts, Biscuits, Macarons, Berries)
+   ------------------------------------------------------------------------ */
+
+/** Fluffy glazed ring donut ('vanilla' or 'chocolate') with wavy icing drip & colorful sprinkles. */
+export function glazedDonut(mats, { flavor = 'vanilla', R = 0.24, tube = 0.105, seed = 1 } = {}) {
+	const g = new THREE.Group();
+	const r = rng(seed);
+
+	// Golden fried brioche donut torus with pale equatorial proof ring
+	const doughGeo = smooth(new THREE.TorusGeometry(R, tube, 26, 48));
+	doughGeo.rotateX(Math.PI / 2);
+	eachVertex(doughGeo, (v) => {
+		const n = noise3(v.x * 8 + seed, v.y * 8, v.z * 8);
+		v.x *= 1 + n * 0.03;
+		v.z *= 1 + n * 0.03;
+		v.y *= 0.88 + n * 0.04;
+	});
+	doughGeo.computeVertexNormals();
+	const dough = mesh(doughGeo, mats.donutDough);
+	dough.receiveShadow = true;
+	g.add(dough);
+
+	// Glossy icing cap hugging the upper hemisphere with organic scalloped glaze drips
+	const glazeGeo = smooth(new THREE.TorusGeometry(R, tube * 1.06, 22, 48));
+	glazeGeo.rotateX(Math.PI / 2);
+	const pos = glazeGeo.attributes.position;
+	const keepIdx = [];
+	const aV = new THREE.Vector3();
+	const bV = new THREE.Vector3();
+	const cV = new THREE.Vector3();
+
+	eachVertex(glazeGeo, (v) => {
+		const ang = Math.atan2(v.z, v.x);
+		const drip = Math.sin(ang * 7 + seed) * 0.018 + Math.cos(ang * 11 - seed) * 0.011;
+		v.y = v.y * 0.88 + 0.012;
+		if (v.y < 0.008 + drip) {
+			v.y = 0.008 + drip;
+		}
+	});
+	// Trim bottom faces below the glaze drip line so the golden dough base shows cleanly
+	const idx = glazeGeo.index;
+	for (let i = 0; i < idx.count; i += 3) {
+		const ia = idx.getX(i);
+		const ib = idx.getX(i + 1);
+		const ic = idx.getX(i + 2);
+		aV.fromBufferAttribute(pos, ia);
+		bV.fromBufferAttribute(pos, ib);
+		cV.fromBufferAttribute(pos, ic);
+		const avgY = (aV.y + bV.y + cV.y) / 3;
+		if (avgY > 0.015) keepIdx.push(ia, ib, ic);
+	}
+	glazeGeo.setIndex(keepIdx);
+	glazeGeo.computeVertexNormals();
+
+	const glazeMat = flavor === 'chocolate' ? mats.chocoGlaze : mats.vanillaGlaze;
+	const glaze = mesh(glazeGeo, glazeMat);
+	glaze.receiveShadow = true;
+	g.add(glaze);
+
+	// Glossy jimmies / sprinkles resting flush on the upper glaze arc
+	const sprGeo = new THREE.CapsuleGeometry(0.0095, 0.036, 4, 6);
+	const sprCount = 34;
+	const sprIm = new THREE.InstancedMesh(sprGeo, mats.sprinkleMat, sprCount);
+	const cols = (
+		flavor === 'chocolate'
+			? ['#FAF6E8', '#E8A328', '#F4AFC0', '#D38203']
+			: ['#E85A71', '#F4AFC0', '#E8A328', '#3E1803', '#FAF6E8']
+	).map(C);
+	const m4 = new THREE.Matrix4();
+	const q = new THREE.Quaternion();
+	const up = new THREE.Vector3(0, 1, 0);
+	const norm = new THREE.Vector3();
+	const qSpin = new THREE.Quaternion();
+	const qLay = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
+
+	for (let i = 0; i < sprCount; i++) {
+		const u = (i / sprCount) * Math.PI * 2 + (r() - 0.5) * 0.22;
+		const vAng = (r() - 0.5) * 1.15; // upper crown of torus
+		const rad = R + Math.sin(vAng) * tube * 1.07;
+		const x = Math.cos(u) * rad;
+		const z = Math.sin(u) * rad;
+		const y = Math.cos(vAng) * tube * 0.94 + 0.016;
+
+		norm.set(Math.cos(u) * Math.sin(vAng), Math.cos(vAng), Math.sin(u) * Math.sin(vAng)).normalize();
+		q.setFromUnitVectors(up, norm);
+		qSpin.setFromAxisAngle(up, r() * Math.PI * 2);
+		q.multiply(qSpin).multiply(qLay);
+		const s = 0.85 + r() * 0.35;
+		m4.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s, s));
+		sprIm.setMatrixAt(i, m4);
+		sprIm.setColorAt(i, cols[Math.floor(r() * cols.length)]);
+	}
+	sprIm.instanceMatrix.needsUpdate = true;
+	if (sprIm.instanceColor) sprIm.instanceColor.needsUpdate = true;
+	sprIm.castShadow = true;
+	g.add(sprIm);
+
+	return g;
+}
+
+/** Artisanal biscuit: 'chocchip' (golden chunk cookie) or 'shortbread' (scalloped butter biscuit). */
+export function bakeryBiscuit(mats, { style = 'chocchip', radius = 0.27, seed = 2 } = {}) {
+	const g = new THREE.Group();
+	const r = rng(seed);
+	const height = style === 'shortbread' ? 0.068 : 0.088;
+
+	const geo = smooth(new THREE.CylinderGeometry(radius, radius * 0.96, height, 48, 6));
+	eachVertex(geo, (v) => {
+		const a = Math.atan2(v.z, v.x);
+		const d = Math.hypot(v.x, v.z) / radius;
+		if (style === 'shortbread') {
+			// Classic bakery scalloped edge + gentle pillow top
+			const scallop = 1 + 0.048 * Math.cos(a * 16) * smoothstep(0.55, 1.0, d);
+			v.x *= scallop;
+			v.z *= scallop;
+			if (v.y > 0) v.y += (1 - d * d) * 0.014;
+		} else {
+			// Organic bakery cookie spread + cracked domed center
+			const organic = 1 + 0.05 * noise3(Math.cos(a) * 2 + seed, Math.sin(a) * 2, seed);
+			v.x *= organic;
+			v.z *= organic;
+			const dome = (1 - Math.min(1, d * d)) * 0.048;
+			const crackle = 0.011 * fbm(v.x * 16 + seed, v.z * 16, seed, 3);
+			if (v.y > 0) v.y += dome + crackle;
+		}
+	});
+	paintVertices(geo, (v, c) => {
+		const d = Math.min(1, Math.hypot(v.x, v.z) / radius);
+		const n = noise3(v.x * 14 + seed, v.y * 14, v.z * 14) * 0.5 + 0.5;
+		if (style === 'shortbread') {
+			c.set('#F3DCA8').lerp(new THREE.Color('#D9A557'), smoothstep(0.65, 1.0, d) * 0.72 + n * 0.14);
+		} else {
+			c.set('#DAA054').lerp(new THREE.Color('#9E5A1E'), smoothstep(0.55, 1.0, d) * 0.78 + n * 0.2);
+		}
+	});
+	geo.computeVertexNormals();
+	const body = mesh(geo, mats.matte);
+	body.receiveShadow = true;
+	g.add(body);
+
+	if (style === 'chocchip') {
+		// Embedded dark chocolate chunks on top face
+		const chipGeo = smooth(new THREE.IcosahedronGeometry(0.032, 1));
+		chipGeo.scale(1.1, 0.58, 0.95);
+		const chipCount = 11;
+		const chips = new THREE.InstancedMesh(chipGeo, mats.chocoChip, chipCount);
+		const m4 = new THREE.Matrix4();
+		const q = new THREE.Quaternion();
+		for (let i = 0; i < chipCount; i++) {
+			const ang = (i / chipCount) * Math.PI * 2 + (r() - 0.5) * 0.5;
+			const dist = (i === 0 ? 0.12 : 0.25 + r() * 0.56) * radius;
+			const x = Math.cos(ang) * dist;
+			const z = Math.sin(ang) * dist;
+			const dNorm = dist / radius;
+			const y = height * 0.5 + (1 - dNorm * dNorm) * 0.044;
+			q.setFromEuler(new THREE.Euler(r() * 0.4, r() * Math.PI * 2, r() * 0.4));
+			const s = 0.75 + r() * 0.55;
+			m4.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s, s));
+			chips.setMatrixAt(i, m4);
+		}
+		chips.instanceMatrix.needsUpdate = true;
+		chips.castShadow = true;
+		g.add(chips);
+	} else {
+		// Classic golden caramel glaze center medallion & docking dots on shortbread
+		const dotGeo = new THREE.CylinderGeometry(0.011, 0.011, 0.01, 10);
+		const dotPositions = [
+			[0, 0],
+			[0.10, 0], [-0.10, 0], [0, 0.10], [0, -0.10],
+			[0.072, 0.072], [-0.072, 0.072], [0.072, -0.072], [-0.072, -0.072],
+		];
+		const dots = new THREE.InstancedMesh(dotGeo, mats.patty, dotPositions.length);
+		const m4 = new THREE.Matrix4();
+		dotPositions.forEach(([dx, dz], idx) => {
+			const dNorm = Math.hypot(dx, dz) / radius;
+			const y = height * 0.5 + (1 - dNorm * dNorm) * 0.012;
+			m4.makeTranslation(dx, y, dz);
+			dots.setMatrixAt(idx, m4);
+		});
+		dots.instanceMatrix.needsUpdate = true;
+		g.add(dots);
+	}
+
+	return g;
+}
+
+/** French patisserie macaron ('rose' or 'amber') with ruffled feet & creamy buttercream filling. */
+export function macaron(mats, { tone = 'rose', radius = 0.22, seed = 3 } = {}) {
+	const g = new THREE.Group();
+	const shellColor = tone === 'rose' ? '#F39BB3' : '#E8A328';
+	const shellShadow = tone === 'rose' ? '#DF7391' : '#C4730A';
+	const fillingMat = tone === 'rose' ? mats.vanillaGlaze : mats.chocoGlaze;
+
+	const makeShell = (isTop) => {
+		const sg = new THREE.Group();
+		const domeGeo = smooth(new THREE.SphereGeometry(1, 36, 18, 0, Math.PI * 2, 0, Math.PI * 0.5));
+		eachVertex(domeGeo, (v) => {
+			v.x *= radius;
+			v.z *= radius;
+			v.y = Math.pow(Math.max(0, v.y), 0.72) * (radius * 0.38);
+		});
+		paintVertices(domeGeo, (v, c) => {
+			const d = Math.min(1, Math.hypot(v.x, v.z) / radius);
+			c.set(shellColor).lerp(new THREE.Color(shellShadow), smoothstep(0.65, 1.0, d) * 0.45);
+		});
+		domeGeo.computeVertexNormals();
+		const dome = mesh(domeGeo, mats.glossy);
+		dome.position.y = 0.022;
+		sg.add(dome);
+
+		// Ruffled macaron "pied" (textured collar ring)
+		const footGeo = smooth(new THREE.TorusGeometry(radius * 0.94, 0.021, 10, 40));
+		footGeo.rotateX(Math.PI / 2);
+		eachVertex(footGeo, (v) => {
+			const a = Math.atan2(v.z, v.x);
+			const ruffle = 1 + 0.08 * Math.sin(a * 22 + seed) + 0.05 * noise3(v.x * 28, seed, v.z * 28);
+			v.x *= ruffle;
+			v.z *= ruffle;
+		});
+		paintVertices(footGeo, (_v, c) => c.set(shellShadow));
+		footGeo.computeVertexNormals();
+		const foot = mesh(footGeo, mats.matte);
+		foot.position.y = 0.015;
+		sg.add(foot);
+
+		if (!isTop) sg.rotation.x = Math.PI;
+		sg.position.y = isTop ? 0.034 : -0.034;
+		return sg;
+	};
+
+	// Creamy filling disc sandwiched between the two shells
+	const creamGeo = smooth(new THREE.CylinderGeometry(radius * 0.92, radius * 0.92, 0.072, 36, 3));
+	eachVertex(creamGeo, (v) => {
+		const ny = Math.abs(v.y) / 0.036;
+		const bulge = 1 + (1 - ny * ny) * 0.09;
+		v.x *= bulge;
+		v.z *= bulge;
+	});
+	creamGeo.computeVertexNormals();
+	const cream = mesh(creamGeo, fillingMat);
+
+	g.add(makeShell(true), makeShell(false), cream);
+	return g;
+}
+
+/** Glossy ripe strawberry with golden recessed achenes & sculpted green calyx leaves. */
+export function strawberry(mats, { size = 1.0, seed = 4 } = {}) {
+	const g = new THREE.Group();
+	const r = rng(seed);
+	const rx = 0.175 * size;
+	const ry = 0.215 * size;
+
+	// Classic heart-tapered berry silhouette
+	const berryGeo = smooth(new THREE.SphereGeometry(1, 36, 26));
+	eachVertex(berryGeo, (v) => {
+		const ny = v.y; // -1 tip .. +1 crown
+		const taper = ny < 0 ? 1 - Math.abs(ny) ** 1.35 * 0.68 : 1 - ny * 0.18;
+		const shoulder = ny > 0.1 && ny < 0.75 ? 1.08 : 1.0;
+		const organic = 1 + 0.04 * noise3(v.x * 3 + seed, v.y * 3, v.z * 3);
+		v.x *= rx * taper * shoulder * organic;
+		v.z *= rx * taper * shoulder * organic;
+		v.y *= ry;
+	});
+	berryGeo.computeVertexNormals();
+	const berry = mesh(berryGeo, mats.strawberryMat);
+	berry.receiveShadow = true;
+	g.add(berry);
+
+	// Tiny golden strawberry seeds arrayed in a phyllotaxis spiral
+	const seedGeo = new THREE.SphereGeometry(0.0085 * size, 6, 5);
+	seedGeo.scale(0.85, 1.45, 0.6);
+	const seedCount = 54;
+	const seedIm = new THREE.InstancedMesh(seedGeo, mats.sesame, seedCount);
+	const m4 = new THREE.Matrix4();
+	const q = new THREE.Quaternion();
+	const up = new THREE.Vector3(0, 1, 0);
+	const norm = new THREE.Vector3();
+	for (let i = 0; i < seedCount; i++) {
+		const frac = (i + 1) / (seedCount + 2);
+		const ny = 0.72 - frac * 1.56;
+		const phi = Math.acos(Math.max(-0.98, Math.min(0.98, ny)));
+		const th = i * 2.39996;
+		const taper = ny < 0 ? 1 - Math.abs(ny) ** 1.35 * 0.68 : 1 - ny * 0.18;
+		const rad = Math.sin(phi) * rx * taper * (ny > 0.1 && ny < 0.75 ? 1.08 : 1.0) * 1.01;
+		const x = Math.cos(th) * rad;
+		const z = Math.sin(th) * rad;
+		const y = ny * ry;
+		norm.set(x, y * 0.5, z).normalize();
+		q.setFromUnitVectors(up, norm);
+		m4.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(1, 1, 1));
+		seedIm.setMatrixAt(i, m4);
+	}
+	seedIm.instanceMatrix.needsUpdate = true;
+	g.add(seedIm);
+
+	// Green leafy calyx star + short stem on top
+	const leafGeo = new THREE.ConeGeometry(0.055 * size, 0.15 * size, 5);
+	leafGeo.scale(1, 1, 0.25);
+	leafGeo.translate(0, 0.07 * size, 0);
+	leafGeo.rotateX(Math.PI * 0.48);
+	const leafCount = 6;
+	for (let i = 0; i < leafCount; i++) {
+		const leaf = mesh(leafGeo, mats.parsley);
+		leaf.position.y = ry * 0.92;
+		leaf.rotation.y = (i / leafCount) * Math.PI * 2 + (r() - 0.5) * 0.2;
+		leaf.rotation.z = 0.12;
+		g.add(leaf);
+	}
+	const stem = mesh(new THREE.CylinderGeometry(0.014 * size, 0.018 * size, 0.08 * size, 8), mats.herb);
+	stem.position.y = ry * 1.08;
+	stem.rotation.z = 0.16;
+	g.add(stem);
+
+	return g;
 }

@@ -496,3 +496,142 @@ export function shadow() {
 	ctx.fillRect(0, 0, 256, 256);
 	return tex(c);
 }
+
+/** Wraparound Warm Cream label for the Cold-Pressed Mango-Passion Juice Bottle. */
+export function juiceLabel() {
+	const W = 1024;
+	const H = 384;
+	const c = canvas(W, H);
+	const ctx = c.getContext('2d');
+
+	// Warm Cream artisanal paper base
+	ctx.fillStyle = '#FAF6E8';
+	ctx.fillRect(0, 0, W, H);
+
+	// Subtle horizontal kraft/amber accent stripes top & bottom
+	ctx.fillStyle = '#D38203';
+	ctx.fillRect(0, 0, W, 24);
+	ctx.fillRect(0, H - 24, W, 24);
+
+	ctx.fillStyle = '#3E1803';
+	ctx.fillRect(0, 24, W, 6);
+	ctx.fillRect(0, H - 30, W, 6);
+
+	// Front panel framing (centered around u = 0.5)
+	const cx = W * 0.5;
+	ctx.strokeStyle = 'rgba(62, 24, 3, 0.28)';
+	ctx.lineWidth = 3;
+	ctx.strokeRect(cx - 270, 50, 540, H - 100);
+
+	// Eyebrow
+	ctx.fillStyle = '#B86B04';
+	ctx.font = '700 26px Montserrat, Arial, sans-serif';
+	ctx.textAlign = 'center';
+	ctx.textBaseline = 'middle';
+	ctx.fillText('FRESH PRESSED  ·  100% HALAL', cx, 96);
+
+	// Brand wordmark
+	ctx.fillStyle = '#3E1803';
+	ctx.font = '900 92px Archivo, "Arial Black", sans-serif';
+	ctx.fillText('AYESHA', cx, 188);
+
+	// Flavor subtitle
+	ctx.fillStyle = '#7A380C';
+	ctx.font = '700 30px Georgia, serif';
+	ctx.fillText('MANGO  &  PASSION', cx, 268);
+
+	// Decorative golden 4-point spice stars flanking the front panel
+	const drawStar = (x, y, r) => {
+		const ri = r * 0.28;
+		ctx.fillStyle = '#D38203';
+		ctx.beginPath();
+		ctx.moveTo(x, y - r);
+		ctx.lineTo(x + ri, y - ri);
+		ctx.lineTo(x + r, y);
+		ctx.lineTo(x + ri, y + ri);
+		ctx.lineTo(x, y + r);
+		ctx.lineTo(x - ri, y + ri);
+		ctx.lineTo(x - r, y);
+		ctx.lineTo(x - ri, y - ri);
+		ctx.closePath();
+		ctx.fill();
+	};
+	drawStar(cx - 220, 188, 16);
+	drawStar(cx + 220, 188, 16);
+
+	const t = tex(c);
+	t.anisotropy = 8;
+	return t;
+}
+
+/** Ribbed kraft cardboard heat-sleeve with Ayesha espresso medallion stamp. */
+export function coffeeSleeve() {
+	const W = 1024;
+	const H = 384;
+	const c = canvas(W, H);
+	const bmp = canvas(W, H);
+	const ctx = c.getContext('2d');
+	const bctx = bmp.getContext('2d');
+
+	// Warm corrugated kraft base
+	ctx.fillStyle = '#C6955C';
+	ctx.fillRect(0, 0, W, H);
+	bctx.fillStyle = '#808080';
+	bctx.fillRect(0, 0, W, H);
+
+	// Fine vertical corrugated cardboard flutes
+	const ribs = 72;
+	const step = W / ribs;
+	for (let i = 0; i < ribs; i++) {
+		const x = i * step;
+		ctx.fillStyle = i % 2 === 0 ? 'rgba(62, 24, 3, 0.09)' : 'rgba(255, 244, 224, 0.08)';
+		ctx.fillRect(x, 0, step * 0.5, H);
+		bctx.fillStyle = i % 2 === 0 ? '#555555' : '#AEAEAE';
+		bctx.fillRect(x, 0, step * 0.5, H);
+	}
+
+	// Subtle top & bottom espresso trim lines
+	ctx.fillStyle = '#3E1803';
+	ctx.fillRect(0, 14, W, 6);
+	ctx.fillRect(0, H - 20, W, 6);
+
+	// Circular Espresso medallion stamp centered on front face (u = 0.5)
+	const cx = W * 0.5;
+	const cy = H * 0.5;
+	ctx.fillStyle = '#3E1803';
+	ctx.beginPath();
+	ctx.arc(cx, cy, 126, 0, Math.PI * 2);
+	ctx.fill();
+
+	ctx.strokeStyle = '#FAF6E8';
+	ctx.lineWidth = 5;
+	ctx.beginPath();
+	ctx.arc(cx, cy, 114, 0, Math.PI * 2);
+	ctx.stroke();
+
+	ctx.setLineDash([5, 7]);
+	ctx.strokeStyle = '#E8A328';
+	ctx.lineWidth = 3;
+	ctx.beginPath();
+	ctx.arc(cx, cy, 102, 0, Math.PI * 2);
+	ctx.stroke();
+	ctx.setLineDash([]);
+
+	ctx.fillStyle = '#E8A328';
+	ctx.font = '700 22px Montserrat, Arial, sans-serif';
+	ctx.textAlign = 'center';
+	ctx.textBaseline = 'middle';
+	ctx.fillText('SPICE & PASTRY', cx, cy - 42);
+
+	ctx.fillStyle = '#FAF6E8';
+	ctx.font = '900 48px Archivo, "Arial Black", sans-serif';
+	ctx.fillText('AYESHA', cx, cy + 4);
+
+	ctx.fillStyle = '#E8A328';
+	ctx.font = '700 20px Montserrat, Arial, sans-serif';
+	ctx.fillText('CHAI · COFFEE', cx, cy + 48);
+
+	const map = tex(c);
+	map.anisotropy = 8;
+	return { map, bump: tex(bmp, { srgb: false }) };
+}
