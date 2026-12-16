@@ -412,7 +412,6 @@ export function applyAyeshaBrand(html: string): string {
   out = out.replace(
     /<p class="s-hero__kicker" data-reveal>[\s\S]*?<\/p>/,
     `<p class="s-hero__kicker" data-reveal>
-		<span>Everything Spice &amp; Pastry</span>
 		<span class="s-hero__by">Handmade with love</span>
 		<span>Nairobi · KE</span>
 	</p>`
