@@ -302,7 +302,10 @@ header.topbar > .topbar__link:focus-visible {
 }
 
 .s-hero__title {
-  top: 55%;
+  /* Slight left optical balance so AYESHA + diagonal superscript read centered */
+  left: 48.5%;
+  width: min(80vw, 1180px, 138vh);
+  top: 56%;
   transform: translate(-50%, -50%);
 }
 
@@ -317,9 +320,18 @@ header.topbar > .topbar__link:focus-visible {
   color: var(--esp-cream);
 }
 
-.s-hero__stamp {
-  top: max(24%, calc(var(--topbar-h) + 32px));
-  right: calc(var(--gutter) + 1.5vw);
+/* Upper-right diagonal superscript seal off the shoulder of the final "A" */
+.s-hero__title > .s-hero__stamp {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  left: 99%;
+  top: 10%;
+  right: auto;
+  bottom: auto;
+  width: clamp(90px, 12.5%, 144px);
+  transform: translate(-24%, -62%) rotate(10deg);
+  pointer-events: none;
 }
 
 .s-hero__by,
@@ -978,20 +990,30 @@ header.topbar > .topbar__link:focus-visible {
     text-align: center;
   }
 
+ .s-hero {
+    padding-top: calc(var(--topbar-h) + 12px);
+  }
+
   .s-hero__kicker {
     gap: 4px;
   }
 
+  /* Top-anchored below "Nairobi · KE" with room on the right for the diagonal stamp */
   .s-hero__title {
-    top: 41%;
-    width: 92vw;
+    left: 46%;
+    top: calc(var(--topbar-h) + 60px);
+    width: 72vw;
+    transform: translate(-50%, 0);
   }
 
-  .s-hero__stamp {
-    top: auto;
-    bottom: 34%;
-    right: var(--gutter);
-    width: 84px;
+  /* ~42° upper-right diagonal off the final "A" with ~20px right-edge clearance */
+  .s-hero__title > .s-hero__stamp {
+    left: 99%;
+    top: 5%;
+    right: auto;
+    bottom: auto;
+    width: clamp(56px, 22%, 74px);
+    transform: translate(-18%, -68%) rotate(10deg);
   }
 
   .s-build__intro {

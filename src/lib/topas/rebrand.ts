@@ -450,6 +450,21 @@ export function applyAyeshaBrand(html: string): string {
     '<a class="s-hero__scroll" href="#definition" data-cursor-text="Explore!">'
   );
 
+  // Anchor the rotating mixer stamp inside <h1> as a true superscript to the last "A" in AYESHA
+  const stampMatch = out.match(
+    /<div class="stamp s-hero__stamp" aria-hidden="true">[\s\S]*?<\/div>/
+  );
+  if (stampMatch) {
+    const stampSpan = stampMatch[0]
+      .replace('<div class="stamp s-hero__stamp"', '<span class="stamp s-hero__stamp"')
+      .replace(/<\/div>$/, '</span>');
+    out = out.replace(stampMatch[0], '');
+    out = out.replace(
+      /(<h1 class="s-hero__title">[\s\S]*?)(<\/h1>)/,
+      `$1\n\t\t${stampSpan}\n\t$2`
+    );
+  }
+
   // 6. Double Marquee (both .marquee__group duplicates stay synced)
   out = out.replace(
     'aria-label="Pinchos, cazuelas, cerveza"',
