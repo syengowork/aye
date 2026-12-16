@@ -415,6 +415,42 @@ export async function createMaterials(data) {
 			emissive: C('#4A050C'),
 			emissiveIntensity: 0.14,
 		}),
+		// Footer Rain: Samosa, Glazed Masala Wing, Spiced Drumstick, Croissant & Cinnamon Roll
+		pastryGold: phys({
+			vertexColors: true,
+			bumpMap: crust.bump,
+			bumpScale: 1.35,
+			roughness: 0.42,
+			metalness: 0,
+			clearcoat: 0.42,
+			clearcoatRoughness: 0.28,
+			sheen: 0.24,
+			sheenColor: C('#FFE4B0'),
+		}),
+		wingGlaze: phys({
+			vertexColors: true,
+			bumpMap: crumb.bump,
+			bumpScale: 2.1,
+			roughness: 0.22,
+			metalness: 0,
+			clearcoat: 0.92,
+			clearcoatRoughness: 0.1,
+			sheen: 0.22,
+			sheenColor: C('#FFB97A'),
+			emissive: C('#4E1604'),
+			emissiveIntensity: 0.12,
+		}),
+		crispyCrust: phys({
+			vertexColors: true,
+			bumpMap: crumb.bump,
+			bumpScale: 3.4,
+			roughness: 0.56,
+			metalness: 0,
+			clearcoat: 0.28,
+			clearcoatRoughness: 0.34,
+			sheen: 0.18,
+			sheenColor: C('#F0B36B'),
+		}),
 		models,
 	};
 }
@@ -3214,6 +3250,7 @@ export function glazedDonut(mats, { flavor = 'vanilla', R = 0.24, tube = 0.105, 
 		v.z *= 1 + n * 0.03;
 		v.y *= 0.88 + n * 0.04;
 	});
+	planarUV(doughGeo, doughGeo.attributes.position.array, (R + tube) * 2.2);
 	doughGeo.computeVertexNormals();
 	const dough = mesh(doughGeo, mats.donutDough);
 	dough.receiveShadow = true;
@@ -3509,6 +3546,342 @@ export function strawberry(mats, { size = 1.0, seed = 4 } = {}) {
 	stem.position.y = ry * 1.08;
 	stem.rotation.z = 0.16;
 	g.add(stem);
+
+	return g;
+}
+
+/* ---------------------------------------------------------------------------
+   Footer Rain Signature Treats (Samosa, Wings, Drumsticks, Croissant, Roll)
+   ------------------------------------------------------------------------ */
+
+/** Golden flaky Kenyan triangle samosa with pinched crimped rim & fried pastry blisters. */
+export function samosa(mats, { size = 0.46, seed = 1 } = {}) {
+	const geo = smooth(new THREE.SphereGeometry(1, 56, 36));
+	const normals = [-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6];
+	const sharpness = 6.5;
+
+	const triR = (th) => {
+		const dots = normals.map((n) => Math.cos(th - n));
+		const m = Math.max(...dots);
+		const smax = m + Math.log(dots.reduce((acc, d) => acc + Math.exp((d - m) * sharpness), 0)) / sharpness;
+		return (size * 0.58) / Math.max(0.25, smax);
+	};
+
+	eachVertex(geo, (v) => {
+		const th = Math.atan2(v.z, v.x);
+		const rho = Math.min(1, Math.hypot(v.x, v.z));
+		const edgeR = triR(th);
+		const r = rho * edgeR;
+
+		// Puff into a plump stuffed pillow at center; pinch into a crisp crimped seam at rim
+		const pillow = Math.pow(Math.max(0, 1 - rho * rho), 0.72);
+		const rimCrimp = smoothstep(0.76, 1.0, rho) * Math.sin(th * 30 + seed) * 0.008;
+		const blister = fbm(Math.cos(th) * rho * 4.5 + seed, v.y * 4, Math.sin(th) * rho * 4.5, 3) * 0.018;
+		const thickness = 0.018 + pillow * (size * 0.32);
+
+		v.set(
+			Math.cos(th) * r,
+			Math.sign(v.y || 1) * Math.abs(v.y) ** 0.78 * thickness + rimCrimp + blister * (0.4 + 0.6 * pillow),
+			Math.sin(th) * r
+		);
+	});
+
+	paintVertices(geo, (v, c) => {
+		const th = Math.atan2(v.z, v.x);
+		const rho = Math.min(1, Math.hypot(v.x, v.z) / Math.max(0.01, triR(th)));
+		const blister = smoothstep(0.2, 0.75, noise3(v.x * 16 + seed, v.y * 16, v.z * 16));
+		// Golden-amber pastry belly with toasted crispy-brown crimped corners & blisters
+		c.set('#E6A43D')
+			.lerp(new THREE.Color('#B56114'), smoothstep(0.62, 1.0, rho) * 0.82)
+			.lerp(new THREE.Color('#F3C86A'), blister * 0.35)
+			.lerp(new THREE.Color('#7C350A'), smoothstep(0.84, 1.0, rho) * 0.4);
+	});
+	planarUV(geo, geo.attributes.position.array, size * 1.4);
+	geo.computeVertexNormals();
+	const m = mesh(geo, mats.pastryGold);
+	m.receiveShadow = true;
+	return m;
+}
+
+/** Glossy glazed masala chicken wing (bent drumette + flat wingette + sesame & herb flecks). */
+export function chickenWing(mats, { size = 1.0, seed = 2 } = {}) {
+	const g = new THREE.Group();
+	const r = rng(seed);
+
+	// Natural bent L-wing centerline (drumette → elbow bend → tapered wingette)
+	const pts = [
+		new THREE.Vector3(-0.34 * size, 0.02 * size, 0.14 * size),
+		new THREE.Vector3(-0.20 * size, 0.03 * size, 0.04 * size),
+		new THREE.Vector3(-0.04 * size, 0.01 * size, -0.10 * size),
+		new THREE.Vector3(0.14 * size, 0.0 * size, -0.05 * size),
+		new THREE.Vector3(0.32 * size, -0.02 * size, 0.06 * size),
+		new THREE.Vector3(0.42 * size, -0.03 * size, 0.12 * size),
+	];
+	const curve = new THREE.CatmullRomCurve3(pts);
+	const TS = 52;
+	const RS = 18;
+	const geo = new THREE.TubeGeometry(curve, TS, 1, RS, false);
+	const pos = geo.attributes.position;
+	const v = new THREE.Vector3();
+	const ctr = new THREE.Vector3();
+
+	const profile = (t) => {
+		let rad;
+		let flatY = 1.0;
+		if (t < 0.44) {
+			// Plump drumette
+			const u = t / 0.44;
+			rad = lerp(0.085, 0.135, Math.sin(u * Math.PI) ** 0.65);
+			flatY = 0.88;
+		} else if (t < 0.58) {
+			// Bent elbow joint
+			const u = (t - 0.44) / 0.14;
+			rad = lerp(0.105, 0.128, u) * (0.88 + 0.12 * Math.cos(u * Math.PI));
+			flatY = 0.72;
+		} else {
+			// Wider flattened wingette tapering to crisp tip
+			const u = (t - 0.58) / 0.42;
+			rad = lerp(0.138, 0.045, u ** 1.15);
+			flatY = 0.58;
+		}
+		// Smooth rounded end caps at t=0 and t=1
+		if (t < 0.08) rad *= Math.sqrt(Math.max(0.01, 1 - (1 - t / 0.08) ** 2));
+		if (t > 0.92) rad *= Math.sqrt(Math.max(0.01, 1 - ((t - 0.92) / 0.08) ** 2));
+		return [rad * size, flatY];
+	};
+
+	for (let i = 0; i <= TS; i++) {
+		const t = i / TS;
+		curve.getPointAt(t, ctr);
+		const [rad, flatY] = profile(t);
+		for (let j = 0; j <= RS; j++) {
+			const idx = i * (RS + 1) + j;
+			v.fromBufferAttribute(pos, idx).sub(ctr);
+			const n = 1 + 0.14 * fbm(v.x * 3 + seed, t * 7, v.z * 3, 3);
+			v.x *= rad * n;
+			v.y *= rad * flatY * n;
+			v.z *= rad * n;
+			v.add(ctr);
+			pos.setXYZ(idx, v.x, v.y, v.z);
+		}
+	}
+	geo.computeVertexNormals();
+
+	paintVertices(geo, (p, c) => {
+		const n = noise3(p.x * 11 + seed, p.y * 11, p.z * 11) * 0.5 + 0.5;
+		const charSpot = smoothstep(0.55, 0.88, noise3(p.x * 16 + 3, p.y * 16, p.z * 16 + seed));
+		// Caramelized honey-masala glaze with dark smoky grill spots
+		c.set('#B8420E')
+			.lerp(new THREE.Color('#E37C22'), smoothstep(-0.04, 0.12, p.y) * 0.55 + n * 0.25)
+			.lerp(new THREE.Color('#4B1505'), charSpot * 0.65);
+	});
+	const wingMesh = mesh(geo, mats.wingGlaze);
+	wingMesh.receiveShadow = true;
+	g.add(wingMesh);
+
+	// Toasted sesame seeds + chopped dhania flecks stuck to the sticky glaze
+	const seedGeo = new THREE.SphereGeometry(0.013 * size, 6, 5);
+	seedGeo.scale(1.5, 0.55, 0.9);
+	const sesCount = 16;
+	const sesIm = new THREE.InstancedMesh(seedGeo, mats.sesame, sesCount);
+	const m4 = new THREE.Matrix4();
+	const q = new THREE.Quaternion();
+	for (let i = 0; i < sesCount; i++) {
+		const t = 0.14 + r() * 0.74;
+		curve.getPointAt(t, ctr);
+		const [rad, flatY] = profile(t);
+		const a = (r() - 0.5) * Math.PI * 1.1;
+		const px = ctr.x + Math.cos(a) * rad * 0.45;
+		const py = ctr.y + Math.cos(a * 0.6) * rad * flatY * 0.98;
+		const pz = ctr.z + Math.sin(a) * rad * 0.72;
+		q.setFromEuler(new THREE.Euler(r() * 0.6, r() * Math.PI * 2, r() * 0.6));
+		const s = 0.8 + r() * 0.4;
+		m4.compose(new THREE.Vector3(px, py, pz), q, new THREE.Vector3(s, s, s));
+		sesIm.setMatrixAt(i, m4);
+	}
+	sesIm.instanceMatrix.needsUpdate = true;
+	g.add(sesIm);
+
+	return g;
+}
+
+/** Crispy spiced fried chicken drumstick with sculpted meaty bulb & clean bone knuckle tip. */
+export function chickenDrumstick(mats, { size = 1.0, seed = 3 } = {}) {
+	const g = new THREE.Group();
+	const L = 0.76 * size;
+
+	// 1. Plump crispy fried meat body (y = 0 .. 0.66*L before rotating onto X)
+	const meatPts = [];
+	const steps = 26;
+	for (let i = 0; i <= steps; i++) {
+		const u = i / steps; // 0 = fat rounded end, 1 = tapered ankle
+		let rad;
+		if (u < 0.14) {
+			const k = u / 0.14;
+			rad = 0.188 * Math.sqrt(Math.max(0, 1 - (1 - k) ** 2));
+		} else {
+			const k = (u - 0.14) / 0.86;
+			rad = 0.188 * (1 - 0.64 * k ** 1.25) + 0.024 * Math.sin(k * Math.PI);
+		}
+		meatPts.push(new THREE.Vector2(Math.max(0.001, rad * size), (u * 0.66 - 0.42) * L));
+	}
+	meatPts.push(new THREE.Vector2(0.001, (0.66 - 0.42) * L));
+
+	const meatGeo = smooth(new THREE.LatheGeometry(meatPts, 40));
+	meatGeo.rotateZ(-Math.PI / 2); // Align along +X (bulb at -X, ankle toward +X)
+	eachVertex(meatGeo, (v) => {
+		const n1 = fbm(v.x * 7 + seed, v.y * 7, v.z * 7, 4);
+		const crunch = noise3(v.x * 22 + seed, v.y * 22, v.z * 22) * 0.014 * size;
+		const k = 1 + n1 * 0.12;
+		v.y = v.y * k * 0.92 + crunch;
+		v.z = v.z * k + crunch;
+		v.x += n1 * 0.015 * size;
+	});
+	paintVertices(meatGeo, (v, c) => {
+		const n = noise3(v.x * 14 + seed, v.y * 14, v.z * 14) * 0.5 + 0.5;
+		const ridge = smoothstep(0.45, 0.85, noise3(v.x * 24 + 2, v.y * 24, v.z * 24 + seed));
+		// Golden-mahogany crispy spiced batter with toasted paprika highlights
+		c.set('#B45616')
+			.lerp(new THREE.Color('#D9852E'), n * 0.65)
+			.lerp(new THREE.Color('#6E290A'), ridge * 0.52);
+	});
+	planarUV(meatGeo, meatGeo.attributes.position.array, L * 1.1);
+	meatGeo.computeVertexNormals();
+	const meat = mesh(meatGeo, mats.crispyCrust);
+	meat.receiveShadow = true;
+	g.add(meat);
+
+	// 2. Clean exposed white bone shaft + double knuckle bulb sticking out +X
+	const boneShaft = new THREE.CylinderGeometry(0.036 * size, 0.044 * size, 0.30 * L, 16);
+	boneShaft.rotateZ(-Math.PI / 2);
+	boneShaft.translate(0.32 * L, 0, 0);
+
+	const knob1 = new THREE.SphereGeometry(0.052 * size, 14, 10);
+	knob1.scale(0.95, 1.0, 0.85);
+	knob1.translate(0.46 * L, 0.022 * size, 0.016 * size);
+
+	const knob2 = new THREE.SphereGeometry(0.048 * size, 14, 10);
+	knob2.scale(0.95, 0.95, 0.85);
+	knob2.translate(0.46 * L, -0.020 * size, -0.016 * size);
+
+	const boneGeo = mergeGeometries([boneShaft, knob1, knob2]);
+	boneGeo.computeVertexNormals();
+	const boneMat = mats.aioli.clone();
+	boneMat.color = C('#F3EAD8');
+	boneMat.roughness = 0.64;
+	boneMat.clearcoat = 0.14;
+	const bone = mesh(boneGeo, boneMat);
+	bone.receiveShadow = true;
+	g.add(bone);
+
+	return g;
+}
+
+/** Flaky crescent butter croissant with 5 sculpted overlapping laminated pastry pleats. */
+export function croissant(mats, { size = 1.0, seed = 4 } = {}) {
+	// Classic crescent sweep (~150° arc) in the XZ plane
+	const arcR = 0.34 * size;
+	const span = Math.PI * 0.86;
+	const pts = [];
+	for (let i = 0; i <= 10; i++) {
+		const u = i / 10;
+		const a = -span * 0.5 + u * span;
+		pts.push(new THREE.Vector3(Math.sin(a) * arcR, Math.sin(u * Math.PI) * 0.045 * size, Math.cos(a) * arcR - arcR * 0.55));
+	}
+	const curve = new THREE.CatmullRomCurve3(pts);
+	const TS = 76;
+	const RS = 22;
+	const geo = new THREE.TubeGeometry(curve, TS, 1, RS, false);
+	const pos = geo.attributes.position;
+	const v = new THREE.Vector3();
+	const ctr = new THREE.Vector3();
+	const pleatTrack = new Float32Array(pos.count);
+
+	for (let i = 0; i <= TS; i++) {
+		const t = i / TS;
+		curve.getPointAt(t, ctr);
+		const env = Math.sin(t * Math.PI) ** 0.78;
+		// 5 distinct overlapping rolled pastry bands (widest at the center belly)
+		const wave = 0.5 + 0.5 * Math.cos((t - 0.5) * Math.PI * 10);
+		const crease = smoothstep(0.06, 0.35, wave);
+		let rad = (0.028 + 0.142 * env) * (0.82 + 0.22 * crease) * size;
+		if (t < 0.04) rad *= Math.sqrt(Math.max(0.02, t / 0.04));
+		if (t > 0.96) rad *= Math.sqrt(Math.max(0.02, (1 - t) / 0.04));
+
+		for (let j = 0; j <= RS; j++) {
+			const idx = i * (RS + 1) + j;
+			v.fromBufferAttribute(pos, idx).sub(ctr);
+			const flake = 1 + 0.045 * noise3(v.x * 6 + seed, t * 14, v.z * 6);
+			v.x *= rad * flake;
+			v.y *= rad * 0.84 * flake;
+			v.z *= rad * flake;
+			v.add(ctr);
+			pos.setXYZ(idx, v.x, v.y, v.z);
+			pleatTrack[idx] = crease;
+		}
+	}
+	geo.computeVertexNormals();
+
+	paintVertices(geo, (p, c, idx) => {
+		const crease = pleatTrack[idx];
+		const tipFactor = smoothstep(0.24 * size, 0.37 * size, Math.abs(p.x));
+		const topWash = smoothstep(-0.04 * size, 0.14 * size, p.y);
+		// Warm pale butter-gold inside the flaky folds; glossy toasted amber on the raised ridges & horns
+		c.set('#F4D484')
+			.lerp(new THREE.Color('#D47D1A'), crease * (0.58 + 0.38 * topWash))
+			.lerp(new THREE.Color('#9E4A0B'), tipFactor * 0.55);
+	});
+	const m = mesh(geo, mats.pastryGold);
+	m.receiveShadow = true;
+	return m;
+}
+
+/** Swirled spiced cinnamon roll with dark cinnamon-sugar spiral & glossy vanilla icing glaze. */
+export function cinnamonRoll(mats, { radius = 0.29, height = 0.22, seed = 5 } = {}) {
+	const g = new THREE.Group();
+	const geo = smooth(new THREE.CylinderGeometry(radius, radius * 0.94, height, 56, 12));
+
+	eachVertex(geo, (v) => {
+		const ny = (v.y + height * 0.5) / height; // 0..1
+		const a = Math.atan2(v.z, v.x);
+		const d = Math.hypot(v.x, v.z) / radius;
+		// Soft baked pillow bulge on sides + raised coiled spiral grooves on top face
+		const bulge = Math.sin(ny * Math.PI) * 0.07;
+		const spiral = Math.sin(d * Math.PI * 6.5 - a + seed) * 0.5 + 0.5;
+		const topGroove = smoothstep(0.72, 1.0, ny) * (spiral * 0.026 + (1 - d * d) * 0.025);
+		const organic = 1 + bulge + 0.022 * noise3(v.x * 5 + seed, v.y * 5, v.z * 5);
+		v.x *= organic;
+		v.z *= organic;
+		v.y += topGroove;
+	});
+
+	paintVertices(geo, (v, c) => {
+		const ny = (v.y + height * 0.5) / height;
+		const a = Math.atan2(v.z, v.x);
+		const d = Math.min(1, Math.hypot(v.x, v.z) / radius);
+		const spiralRibbon = smoothstep(0.62, 0.92, 0.5 - 0.5 * Math.sin(d * Math.PI * 6.5 - a + seed));
+		const isTop = smoothstep(0.68, 0.92, ny);
+		// Golden brioche coil with rich dark espresso-cinnamon sugar spiral on top
+		c.set('#E2A24E')
+			.lerp(new THREE.Color('#B56A20'), smoothstep(0.65, 1.0, d) * 0.48)
+			.lerp(new THREE.Color('#4A1C07'), spiralRibbon * isTop * 0.88);
+	});
+	planarUV(geo, geo.attributes.position.array, radius * 2.2);
+	geo.computeVertexNormals();
+	const bun = mesh(geo, mats.pastryGold);
+	bun.receiveShadow = true;
+	g.add(bun);
+
+	// Glossy white vanilla-bean cream cheese icing drizzle across the warm spiral top
+	const icing = drizzle(mats, mats.vanillaGlaze, {
+		width: radius * 1.48,
+		depth: radius * 1.38,
+		turns: 4,
+		height: (x, z) => height * 0.5 + 0.022 * Math.max(0, 1 - (x * x + z * z) / (radius * radius)),
+		radius: 0.019,
+		seed: seed + 9,
+	});
+	g.add(icing);
 
 	return g;
 }

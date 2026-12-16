@@ -21,19 +21,19 @@ const toMin = (s) => {
 	return hh * 60 + mm;
 };
 
-/** Detects if config still passes the legacy Topas Swiss schedule (Wed–Fri 18:30/17:00). */
+/** Falls back to Ayesha Kitchen's Nairobi schedule when legacy defaults are passed. */
 function resolveSchedule(data = {}) {
 	const rawTz = data.tz;
 	const tz = !rawTz || rawTz === 'Europe/Zurich' ? AYESHA_TZ : rawTz;
 
 	const rawHours = data.hours;
-	const isLegacySwiss =
+	const isLegacyDefault =
 		!rawHours ||
 		(Object.keys(rawHours).length === 3 &&
 			rawHours[3]?.[0] === '18:30' &&
 			rawHours[5]?.[0] === '17:00');
 
-	const hours = isLegacySwiss ? AYESHA_HOURS : rawHours;
+	const hours = isLegacyDefault ? AYESHA_HOURS : rawHours;
 	return { tz, hours };
 }
 
@@ -135,7 +135,7 @@ export function initStatus(data = {}) {
 		document.documentElement.classList.toggle('is-open', s.open);
 
 		document.querySelectorAll('[data-hours-row]').forEach((row) => {
-			// Normalize 0 -> 7 so both data-days="6,0" and data-days="6,7" highlight Sunday accurately
+			// Normalize 0 -> 7 so both data-days="6,0" and data-days="6,7" highlight Sunday accurately.
 			const days = (row.dataset.days || '')
 				.split(',')
 				.map((n) => {

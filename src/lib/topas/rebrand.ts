@@ -370,7 +370,7 @@ export function applyAyeshaBrand(html: string): string {
   out = out.replace(/<svg class="s-hero__logo"[\s\S]*?<\/svg>/, HERO_SVG);
   out = out.replace(
     /<a class="topbar__logo"[^>]*>\s*<svg[\s\S]*?<\/svg>\s*<\/a>/,
-    `<a class="topbar__logo" href="#top" aria-label="Everything Spice &amp; Pastry by Ayesha — back to top" data-magnetic>\n\t\t${TOPBAR_BADGE_SVG}\n\t</a>`
+    `<a class="topbar__logo" href="#top" aria-label="Everything Spice &amp; Pastry by Ayesha — back to top" data-magnetic data-cursor-text="Home">\n\t\t${TOPBAR_BADGE_SVG}\n\t</a>`
   );
   out = out.replace(/<svg class="s-end__logo"[\s\S]*?<\/svg>/, FOOTER_LOGO_SVG);
 

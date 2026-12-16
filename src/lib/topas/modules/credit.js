@@ -1,26 +1,25 @@
 /**
- * Crédits Piqo et e-Medias : au survol la mention passe en espagnol (CSS).
- * Easter egg : plus on insiste, plus le chef a des choses à dire, en franco-espagnol
- * approximatif (c'est voulu, comme dans toute la marque).
+ * Footer credits: hover reveals the secondary line (CSS).
+ * Easter egg: repeated hovers cycle through playful kitchen notes from Ayesha.
  */
 const LINES = {
 	emedias: [
 		null,
-		'Alors, tu aimes ce chef-d’œuvre ? ¿Sí o sí, amigo?',
+		'Loving the kitchen so far? Go on, give it a click.',
 		null,
-		'Dato curioso : 47 pinchos ont été sacrificados pendant la création de ce chef-d’œuvre.',
+		'Fun fact: 47 fresh pastries were taste-tested while baking this site.',
 		null,
-		'¿Encore toi ? Ce chef-d’œuvre ne se mange pas… pero se clica.',
-		'Una obra maestra, je sais. Bon, tu peux cliquer maintenant, por favor.',
+		'Back again? You cannot eat the pixels, but you can order the real thing.',
+		'Freshly spiced and handcrafted. Go ahead and click already!',
 	],
 	piqo: [
 		null,
-		'Chaque pincho a été dessiné à la main. Sí, señor, à la main.',
+		'Every cake swirl and spice blend is handmade with love.',
 		null,
-		'51 pictogrammes dessinés. Nosotros ? On a juste goûté.',
+		'Oven warm, buttercream whipped, and sauces drizzled to order.',
 		null,
-		'« Le Piqo » est aussi un pincho de la carte. ¿Coincidencia? No creo.',
-		'¡Arte puro! Bon, clique, ils le méritent.',
+		'Craving something sweet or spiced? Our gallery is waiting.',
+		'Pure pastry craft—click through and take a closer look.',
 	],
 };
 

@@ -1,5 +1,5 @@
 /**
- * Smooth scroll (Lenis) synchronisé avec GSAP ScrollTrigger.
+ * Smooth scrolling (Lenis) synchronized with GSAP ScrollTrigger.
  */
 export function setupScroll() {
 	const { gsap, ScrollTrigger, Lenis } = window;
@@ -13,7 +13,7 @@ export function setupScroll() {
 	window.__lenis = lenis;
 
 	document.addEventListener('click', (e) => {
-		const a = e.target.closest('a[href^="#"]');
+		const a = e.target?.closest?.('a[href^="#"]');
 		if (!a) return;
 		const id = a.getAttribute('href');
 		const target = id.length > 1 ? document.querySelector(id) : null;

@@ -1177,3 +1177,44 @@ export function loadedFriesBuild(mats, { seed = 43, lite = false } = {}) {
 		forks,
 	};
 }
+
+/** Scales first, then centers any dish group at exact (0, 0, 0) for footer rain physics. */
+function packRainTreat(group, { scale = 1, rad = 0.64, mass = 1.0 } = {}) {
+	const holder = new THREE.Group();
+	group.scale.multiplyScalar(scale);
+	group.updateMatrixWorld(true);
+	const box = new THREE.Box3().setFromObject(group);
+	const center = new THREE.Vector3();
+	box.getCenter(center);
+	group.position.sub(center);
+	holder.add(group);
+	return { group: holder, rad, mass };
+}
+
+/**
+ * Full 100% Halal Ayesha Footer Rain Assortment:
+ * Crispy Samosas, Glazed Masala Wings, Spiced Drumsticks, Mini Ayesha Burgers,
+ * Flaky Butter Croissants, Swirled Cinnamon Rolls & Vanilla/Chocolate Glazed Donuts.
+ */
+export function ayeshaRainTreats(mats) {
+	// Compact flagless Ayesha burger: remove pick completely so Box3 centers on the burger itself
+	const makeRainBurger = (seed) => {
+		const b = burgerBuild(mats, { flag: false, seed });
+		b.group.remove(b.parts.pick);
+		if (b.parts.cheese.morphTargetInfluences) {
+			b.parts.cheese.morphTargetInfluences[0] = 1;
+		}
+		return packRainTreat(b.group, { scale: 0.62, rad: 0.72, mass: 1.35 });
+	};
+
+	return [
+		packRainTreat(F.samosa(mats, { size: 0.52, seed: 61 }), { scale: 1.75, rad: 0.60, mass: 0.78 }),
+		packRainTreat(F.chickenWing(mats, { size: 1.08, seed: 62 }), { scale: 1.65, rad: 0.62, mass: 0.92 }),
+		packRainTreat(F.chickenDrumstick(mats, { size: 1.08, seed: 63 }), { scale: 1.72, rad: 0.64, mass: 1.05 }),
+		makeRainBurger(64),
+		packRainTreat(F.croissant(mats, { size: 1.06, seed: 65 }), { scale: 1.78, rad: 0.64, mass: 0.72 }),
+		packRainTreat(F.cinnamonRoll(mats, { radius: 0.30, height: 0.22, seed: 66 }), { scale: 1.85, rad: 0.62, mass: 0.95 }),
+		packRainTreat(F.glazedDonut(mats, { flavor: 'vanilla', R: 0.25, tube: 0.105, seed: 67 }), { scale: 1.75, rad: 0.62, mass: 0.85 }),
+		packRainTreat(F.glazedDonut(mats, { flavor: 'chocolate', R: 0.24, tube: 0.10, seed: 68 }), { scale: 1.75, rad: 0.60, mass: 0.85 }),
+	];
+}

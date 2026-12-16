@@ -850,68 +850,85 @@ export function drinks(kit, state) {
 }
 
 /* ===========================================================================
-   RAIN — pluie de plats avec frottement tangentiel, empilement stable et veille
+   RAIN — Ayesha Treat Shower (Samosas, Wings, Drumsticks, Burgers, Croissants...)
    ======================================================================== */
 export function rain(kit, state) {
 	const { mats } = kit;
 	const scene = new THREE.Scene();
-	lights(scene, kit.env);
+	lights(scene, kit.env, {
+		key: '#FFE2B8',
+		keyI: 3.1,
+		rim: '#FFE8BE',
+		rimI: 3.0,
+		bounce: '#682E08',
+		envI: 0.72,
+		keyPos: [4.2, 6.4, 5.2],
+	});
 	const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
 	camera.position.set(0, 0, 16);
 	camera.lookAt(0, 0, 0);
 
 	const mobile = typeof window !== 'undefined' && matchMedia('(max-width: 760px)').matches;
-	const N = mobile ? 7 : 18;
+	const N = mobile ? 9 : 20;
 	const split = mobile;
 	scene.traverse((o) => o.isLight && o.layers.enableAll());
 
-	const makers = [
-		() => D.pinchoSuisse(mats, { seed: 61 }).group,
-		() => D.pinchoPoulet(mats, { seed: 62 }).group,
-		() => D.pinchoChalutier(mats, { seed: 63 }).group,
-		() => D.pinchoPecheur(mats, { seed: 64, lite: true }).group,
-	];
-	const protos = makers.map((m) => m());
-	protos.forEach((proto, i) => {
-		proto.position.set(i * 3, -200, 0);
-		scene.add(proto);
-	});
-
-	const r = rng(5);
+	const specs = D.ayeshaRainTreats(mats);
+	const r = rng(17);
 	const bodies = [];
-	const RAD = mobile ? 0.66 : 0.7;
+	const scaleMult = mobile ? 0.86 : 0.96;
 	const BASE_HALF_H = Math.tan(THREE.MathUtils.degToRad(15)) * 16;
 	let halfH = BASE_HALF_H;
 	let halfW = BASE_HALF_H;
 	let spawnClock = 0;
 
-	const ptr = { x: 99, y: 99, vx: 0, vy: 0, active: false, hasPrev: false };
+	const ptr = { x: 99, y: 99, vx: 0, vy: 0, active: false, hasPrev: false, tapPop: false };
+
+	// Shuffled treat order so samosas, wings, drumsticks, burgers & croissants rain in a rich mix
+	const order = Array.from({ length: N }, (_, i) => i % specs.length);
+	for (let i = order.length - 1; i > 0; i--) {
+		const j = Math.floor(r() * (i + 1));
+		[order[i], order[j]] = [order[j], order[i]];
+	}
 
 	const pool = Array.from({ length: N }, (_, i) => {
-		const g = protos[i % protos.length].clone();
-		g.scale.setScalar(mobile ? 0.6 : 0.64);
-		g.position.set(0, -0.3, 0);
+		const spec = specs[order[i]];
+		const g = spec.group.clone(true);
+		g.position.set(0, 0, 0);
+		g.rotation.set(0, 0, 0);
+		g.scale.setScalar(scaleMult);
 		const inner = new THREE.Group();
 		inner.add(g);
 		if (split && i % 2) inner.traverse((o) => o.layers.set(1));
 		inner.visible = false;
 		scene.add(inner);
-		return inner;
+		return {
+			o: inner,
+			rad: spec.rad * scaleMult,
+			mass: spec.mass,
+		};
+	});
+
+	// Park prototypes off-screen AFTER cloning so pool instances stay centered at (0, 0, 0)
+	specs.forEach((sp, i) => {
+		sp.group.position.set(i * 3, -200, 0);
+		scene.add(sp.group);
 	});
 	let warming = false;
 
 	function spawn() {
-		const inner = pool[bodies.length];
-		if (!inner) return;
-		inner.rotation.set(0, r() * Math.PI * 2, (r() - 0.5) * 1.4);
-		inner.visible = true;
-		const mass = 0.85 + r() * 0.35;
+		const slot = pool[bodies.length];
+		if (!slot) return;
+		slot.o.rotation.set((r() - 0.5) * 0.9, r() * Math.PI * 2, (r() - 0.5) * 1.4);
+		slot.o.visible = true;
+		const mass = slot.mass * (0.9 + r() * 0.2);
 		bodies.push({
-			o: inner,
+			o: slot.o,
+			rad: slot.rad,
 			invMass: 1 / mass,
-			p: new THREE.Vector3((r() - 0.5) * halfW * 1.5, halfH + 1.5 + r() * 2, (r() - 0.5) * 1.4),
-			v: new THREE.Vector3((r() - 0.5) * 2, -2 - r() * 3, 0),
-			w: new THREE.Vector3((r() - 0.5) * 0.8, (r() - 0.5) * 2.4, (r() - 0.5) * 6),
+			p: new THREE.Vector3((r() - 0.5) * halfW * 1.55, halfH + 1.4 + r() * 2.2, (r() - 0.5) * 1.4),
+			v: new THREE.Vector3((r() - 0.5) * 2.4, -2.2 - r() * 3.0, 0),
+			w: new THREE.Vector3((r() - 0.5) * 1.6, (r() - 0.5) * 2.8, (r() - 0.5) * 5.8),
 		});
 	}
 
@@ -922,6 +939,7 @@ export function rain(kit, state) {
 		spawnClock = 0;
 		ptr.active = false;
 		ptr.hasPrev = false;
+		ptr.tapPop = false;
 		ptr.vx = 0;
 		ptr.vy = 0;
 	}
@@ -936,9 +954,9 @@ export function rain(kit, state) {
 		},
 		warm(on) {
 			warming = on;
-			pool.forEach((o, i) => {
-				o.visible = on;
-				o.position.set(((i % 6) - 2.5) * 1.4, Math.floor(i / 6) * 1.4 - 1.5, 0);
+			pool.forEach((slot, i) => {
+				slot.o.visible = on;
+				slot.o.position.set(((i % 6) - 2.5) * 1.4, Math.floor(i / 6) * 1.4 - 1.5, 0);
 			});
 		},
 		pointer(x, y, w, h, active) {
@@ -946,6 +964,7 @@ export function rain(kit, state) {
 			if (!active) {
 				ptr.active = false;
 				ptr.hasPrev = false;
+				ptr.tapPop = false;
 				ptr.vx = 0;
 				ptr.vy = 0;
 				return;
@@ -955,12 +974,13 @@ export function rain(kit, state) {
 			const wx = ((x / w) * 2 - 1) * halfW;
 			const wy = -((y / h) * 2 - 1) * halfH;
 			if (ptr.hasPrev) {
-				ptr.vx = clamp(wx - ptr.x, -2.6, 2.6);
-				ptr.vy = clamp(wy - ptr.y, -2.6, 2.6);
+				ptr.vx = clamp(wx - ptr.x, -2.8, 2.8);
+				ptr.vy = clamp(wy - ptr.y, -2.8, 2.8);
 			} else {
 				ptr.vx = 0;
 				ptr.vy = 0;
 				ptr.hasPrev = true;
+				ptr.tapPop = true; // Fresh tap/click gives nearby treats a playful upward pop
 			}
 			ptr.x = wx;
 			ptr.y = wy;
@@ -980,16 +1000,14 @@ export function rain(kit, state) {
 				spawnClock -= dt;
 				if (spawnClock <= 0) {
 					spawn();
-					spawnClock = 0.11;
+					spawnClock = mobile ? 0.14 : 0.1;
 				}
 			}
 
-			const floor = -halfH + 0.82;
-			const wallX = Math.max(RAD, halfW - RAD * 0.6);
 			const restFriction = Math.exp(-3.4 * dt);
 			const spinDamp = Math.exp(-1.1 * dt);
 			const lowSpinDamp = Math.exp(-7.5 * dt);
-			const uprightRate = 1 - Math.exp(-4.4 * dt);
+			const uprightRate = 1 - Math.exp(-4.2 * dt);
 			const restTiltDamp = Math.exp(-10.5 * dt);
 			const restYawDamp = Math.exp(-2.4 * dt);
 			const floorLinDamp = Math.exp(-10 * dt);
@@ -1002,27 +1020,36 @@ export function rain(kit, state) {
 					const dx = b.p.x - ptr.x;
 					const dy = b.p.y - ptr.y;
 					const d = Math.hypot(dx, dy);
-					if (d < 1.7) {
-						const k = (1.7 - d) / 1.7;
+					const reach = b.rad + 1.15;
+					if (d < reach) {
+						const k = (reach - d) / reach;
 						const invD = 1 / (d || 1);
 						const im = b.invMass;
-						b.v.x += (dx * invD * k * 42 * dt + ptr.vx * 4.0) * im;
-						b.v.y += (dy * invD * k * 42 * dt + Math.abs(ptr.vy) * 4.0 + k * 24 * dt) * im;
-						b.w.z += clamp(-ptr.vx * 5.8 * im, -5.5, 5.5);
+						b.v.x += (dx * invD * k * 42 * dt + ptr.vx * 4.2) * im;
+						b.v.y += (dy * invD * k * 42 * dt + Math.abs(ptr.vy) * 4.2 + k * 25 * dt) * im;
+						b.w.z += clamp(-ptr.vx * 5.8 * im, -5.8, 5.8);
+						if (ptr.tapPop) {
+							b.v.x += dx * invD * k * 3.8 * im;
+							b.v.y += (4.6 + k * 4.2) * im;
+							b.w.x += (r() - 0.5) * 4.5 * im;
+							b.w.z += (dx >= 0 ? -1 : 1) * 4.2 * im;
+						}
 					}
 				}
 
 				b.p.addScaledVector(b.v, dt);
 
+				const floor = -halfH + b.rad + 0.14;
+				const wallX = Math.max(b.rad, halfW - b.rad * 0.65);
+
 				if (b.p.y < floor) {
 					b.p.y = floor;
 					if (b.v.y < -0.75) {
-						b.v.y *= -0.32;
+						b.v.y *= -0.34;
 					} else {
 						b.v.y = 0;
 					}
-					// Couplage de roulement sur le sol : la vitesse horizontale induit une légère rotation.
-					b.w.z = damp(b.w.z, -b.v.x / RAD, 6, dt);
+					b.w.z = damp(b.w.z, -b.v.x / b.rad, 6, dt);
 					b.v.x *= floorLinDamp;
 					b.w.x *= floorAngDamp;
 					b.w.y *= floorAngDamp;
@@ -1035,14 +1062,13 @@ export function rain(kit, state) {
 				}
 				b.p.z = clamp(b.p.z, -1, 1);
 			}
+			ptr.tapPop = false;
 
 			const ptrDecay = Math.exp(-18 * dt);
 			ptr.vx *= ptrDecay;
 			ptr.vy *= ptrDecay;
 
-			// Solveur multi-passes (3 itérations) avec restitution + frottement tangentiel de Coulomb.
-			const minDist = RAD * 2;
-			const minDistSq = minDist * minDist;
+			// Multi-pass solver (3 iterations) with per-treat collider radii + Coulomb rolling friction
 			const frictionMu = 0.28;
 
 			for (let iter = 0; iter < 3; iter++) {
@@ -1052,8 +1078,9 @@ export function rain(kit, state) {
 						const c = bodies[j];
 						const dx = c.p.x - a.p.x;
 						const dy = c.p.y - a.p.y;
+						const minDist = a.rad + c.rad;
 						const dSq = dx * dx + dy * dy;
-						if (dSq < minDistSq) {
+						if (dSq < minDist * minDist) {
 							const d = Math.sqrt(dSq) || 0.001;
 							const nx = dx / d;
 							const ny = dy / d;
@@ -1071,14 +1098,13 @@ export function rain(kit, state) {
 								const rvy = c.v.y - a.v.y;
 								const vn = rvx * nx + rvy * ny;
 								if (vn < 0) {
-									const e = vn < -1.1 ? 0.26 : 0.02;
+									const e = vn < -1.1 ? 0.28 : 0.02;
 									const jn = (-(1 + e) * vn) / totalInv;
 									a.v.x -= jn * nx * a.invMass;
 									a.v.y -= jn * ny * a.invMass;
 									c.v.x += jn * nx * c.invMass;
 									c.v.y += jn * ny * c.invMass;
 
-									// Impulsion tangentielle (frottement de Coulomb → roulis naturel au contact).
 									const tx = -ny;
 									const ty = nx;
 									const vt = rvx * tx + rvy * ty;
@@ -1088,7 +1114,7 @@ export function rain(kit, state) {
 									c.v.x += jt * tx * c.invMass;
 									c.v.y += jt * ty * c.invMass;
 
-									const spinDelta = clamp((jt / RAD) * 0.55, -2.2, 2.2);
+									const spinDelta = clamp((jt / Math.max(0.4, (a.rad + c.rad) * 0.5)) * 0.55, -2.4, 2.4);
 									a.w.z -= spinDelta * a.invMass;
 									c.w.z -= spinDelta * c.invMass;
 								}
@@ -1096,15 +1122,17 @@ export function rain(kit, state) {
 						}
 					}
 
-					if (a.p.y < floor) a.p.y = floor;
-					if (Math.abs(a.p.x) > wallX) a.p.x = Math.sign(a.p.x) * wallX;
+					const floorA = -halfH + a.rad + 0.14;
+					const wallA = Math.max(a.rad, halfW - a.rad * 0.65);
+					if (a.p.y < floorA) a.p.y = floorA;
+					if (Math.abs(a.p.x) > wallA) a.p.x = Math.sign(a.p.x) * wallA;
 				}
 			}
 
 			for (const b of bodies) {
-				// Seuil de veille : stoppe les micro-vibrations dans les piles au repos.
+				const floor = -halfH + b.rad + 0.14;
 				const speedSq = b.v.x * b.v.x + b.v.y * b.v.y;
-				const low = b.p.y < floor + RAD * 2.4 && Math.abs(b.v.y) < 1.2;
+				const low = b.p.y < floor + b.rad * 2.4 && Math.abs(b.v.y) < 1.2;
 				if (low && speedSq < 0.004 && b.w.lengthSq() < 0.01) {
 					b.v.x = 0;
 					b.v.y = 0;

@@ -1,5 +1,5 @@
 /**
- * Curseur personnalisé (souris uniquement) et boutons magnétiques.
+ * Custom desktop pointer cursor (fine mouse pointers only) and magnetic buttons.
  */
 export function initCursor() {
 	const { gsap } = window;
@@ -22,9 +22,16 @@ export function initCursor() {
 		addEventListener('pointerdown', () => cursor.classList.add('is-down'));
 		addEventListener('pointerup', () => cursor.classList.remove('is-down'));
 		document.addEventListener('pointerover', (e) => {
-			const t = e.target.closest('a, button, [data-cursor-text]');
+			const t = e.target?.closest?.('a, button, [data-cursor-text]') || null;
 			cursor.classList.toggle('is-hover', !!t);
-			if (label) label.textContent = t ? t.dataset.cursorText || '¡Vamos!' : '';
+			if (label) {
+				if (!t) {
+					label.textContent = '';
+				} else {
+					const isHomeLink = t.matches('.topbar__logo') || t.getAttribute('href') === '#top';
+					label.textContent = t.dataset.cursorText || (isHomeLink ? 'Home' : 'Explore');
+				}
+			}
 		});
 	}
 

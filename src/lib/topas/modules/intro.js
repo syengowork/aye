@@ -1,19 +1,23 @@
 /**
- * Intro en trois temps.
+ * Three-stage intro curtain.
  *
- * 1. Préchargement : pincho qui rebondit, messages décalés et barre de progression,
- *    animés uniquement en CSS (GPU) — fluides même pendant que le JS charge la 3D,
- *    compile les shaders et décode les images.
- * 2. Tout est prêt (le navigateur est libre) : le logo TÒPAS tombe lettre par lettre,
- *    puis « ¡Listo! ¡Vamos! ».
- * 3. revealIntro : le rideau s'ouvre sur le hero.
+ * 1. Preload: animated Ayesha stand mixer, cycling kitchen messages, and progress bar,
+ *    all CSS-composited on the GPU while JS loads 3D assets, compiles shaders, and decodes images.
+ * 2. Ready: A, E, S, H, A drop in with bounce.out, then "Y" shoots down from -400% with back.out(3)
+ *    to overshoot downward and snap back up into place, followed by "Fresh & ready!".
+ * 3. revealIntro: the five spiced curtain bands lift away to reveal the hero.
  */
 const letters = (svg) => {
-	const paths = [...svg.querySelectorAll('path')].map((p) => ({ p, b: p.getBBox() }));
-	const accent = paths.reduce((a, c) => (c.b.width * c.b.height < a.b.width * a.b.height ? c : a));
+	if (!svg) return { letters: [], dropLetter: null };
+	const sorted = [...svg.querySelectorAll('path')]
+		.map((p) => ({ p, b: p.getBBox() }))
+		.sort((a, b) => a.b.x - b.b.x)
+		.map((x) => x.p);
+
+	const dropLetter = sorted[1] || null; // "Y" in A-Y-E-S-H-A
 	return {
-		letters: paths.filter((x) => x !== accent).sort((a, b) => a.b.x - b.b.x).map((x) => x.p),
-		accent: accent.p,
+		letters: sorted.filter((p) => p !== dropLetter),
+		dropLetter,
 	};
 };
 
@@ -24,7 +28,7 @@ export async function loadIntro({ glReady, images, onImages }) {
 	const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 	if (intro) intro.classList.add('is-run');
 
-	// Progression réelle : polices 10 %, 3D 50 %, images 40 % (barre animée en CSS).
+	// Weighted progress: fonts 10%, 3D scene 50%, page images 40% (animated via CSS transform).
 	const parts = { fonts: 0, gl: 0, img: 0 };
 	const update = () => {
 		const v = Math.max(0.04, parts.fonts * 0.1 + parts.gl * 0.5 + parts.img * 0.4);
@@ -48,19 +52,27 @@ export async function loadIntro({ glReady, images, onImages }) {
 	parts.fonts = parts.gl = parts.img = 1;
 	update();
 
-	// Deux frames calmes avant d'animer : le navigateur a fini son travail.
+	// Allow two quiet frames before animating so main-thread setup is completely finished.
 	await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 	await wait(350);
 
 	if (intro) {
 		intro.classList.add('is-ready');
 		const L = letters(intro.querySelector('svg'));
-		gsap.set(L.letters, { yPercent: -160, rotation: 'random(-25, 25)', opacity: 1, transformOrigin: '50% 100%' });
-		gsap.set(L.accent, { yPercent: -400, opacity: 0 });
+		if (L.letters.length) {
+			gsap.set(L.letters, { yPercent: -160, rotation: 'random(-25, 25)', opacity: 1, transformOrigin: '50% 100%' });
+		}
+		if (L.dropLetter) {
+			gsap.set(L.dropLetter, { yPercent: -400, opacity: 0 });
+		}
 		await new Promise((r) => {
-			gsap.timeline({ onComplete: r })
-				.to(L.letters, { yPercent: 0, rotation: 0, duration: 0.9, stagger: 0.07, ease: 'bounce.out' })
-				.to(L.accent, { yPercent: 0, opacity: 1, duration: 0.7, ease: 'back.out(3)' }, '-=0.25');
+			const tl = gsap.timeline({ onComplete: r });
+			if (L.letters.length) {
+				tl.to(L.letters, { yPercent: 0, rotation: 0, duration: 0.9, stagger: 0.07, ease: 'bounce.out' });
+			}
+			if (L.dropLetter) {
+				tl.to(L.dropLetter, { yPercent: 0, opacity: 1, duration: 0.7, ease: 'back.out(3)' }, '-=0.25');
+			}
 		});
 		intro.classList.add('is-done');
 		await wait(800);
@@ -84,8 +96,16 @@ export function revealIntro(state) {
 	}
 	if (heroLogo) {
 		const H = letters(heroLogo);
-		tl.from(H.letters, { yPercent: 120, rotation: (k) => (k % 2 ? 12 : -12), duration: 1.3, stagger: 0.06, ease: 'back.out(1.6)' }, 0.55)
-			.from(H.accent, { yPercent: -300, opacity: 0, duration: 0.9, ease: 'bounce.out' }, 0.95);
+		if (H.letters.length) {
+			tl.from(
+				H.letters,
+				{ yPercent: 120, rotation: (k) => (k % 2 ? 12 : -12), duration: 1.3, stagger: 0.06, ease: 'back.out(1.6)' },
+				0.55
+			);
+		}
+		if (H.dropLetter) {
+			tl.from(H.dropLetter, { yPercent: -300, opacity: 0, duration: 0.9, ease: 'bounce.out' }, 0.95);
+		}
 	}
 	tl.to(state.hero, { enter: 1, duration: 1.8, ease: 'power2.out' }, 0.7)
 		.from('.s-hero__kicker > *', { y: -30, opacity: 0, stagger: 0.08, duration: 0.9 }, 0.9)
