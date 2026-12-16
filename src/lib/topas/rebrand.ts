@@ -423,7 +423,7 @@ export function applyAyeshaBrand(html: string): string {
   );
   out = out.replace(
     '<p class="s-hero__tagline" data-split-lines>Découvrez la nouvelle cuisine hispano-suisse du Topaze.</p>',
-    '<p class="s-hero__tagline" data-split-lines>Handmade with love — everything spice and pastry, crafted fresh daily.</p>'
+    '<p class="s-hero__tagline" data-split-lines>Everything spice and pastry.</p>'
   );
   out = out.replaceAll(
     'data-summary="MER &amp; JEU dès 18H30 · VEN dès 17H00"',
